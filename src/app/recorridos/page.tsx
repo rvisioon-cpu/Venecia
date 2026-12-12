@@ -120,7 +120,9 @@ const RecorridosContent = () => {
   }
 
   const floors = Array.from(new Set(tours.map(t => t.floorName).filter((f): f is string => !!f))).sort((a,b) => a.localeCompare(b,'es',{numeric:true}));
-  const visible = tours.filter(t => !floor || t.floorName === floor);
+  const building = tours.find(t => t.type === 'building');
+  const visible = tours.filter(t => t !== building && (!floor || t.floorName === floor))
+    .sort((a,b)=>(a.unitIdentifier || a.title).localeCompare(b.unitIdentifier || b.title,'es',{numeric:true}));
   return (
     <div ref={el => { if (el && offset) el.scrollTop = offset; }} className="v-gallery h-full overflow-y-auto font-sans">
       <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
@@ -149,8 +151,19 @@ const RecorridosContent = () => {
 
       <main className="vg-wrap">
         <div className="vg-brand">Venecia <span>·</span> Pueblo Libre</div>
+        {building && <article className="vg-intro">
+          <img src={getAssetUrl(building.thumbnail)} alt="" fetchPriority="high"/>
+          <div className="vg-copy">
+            <span>Recorrido general · 360°</span>
+            <h1 className="font-serif">Descubre Venecia</h1>
+            <p>Entra por el lobby, sube en ascensor y visita los departamentos de cada piso.</p>
+            <button onClick={e=>{setOffset(e.currentTarget.closest('.v-gallery')?.scrollTop || 0);handleTourClick(building)}}>
+              Recorrer el edificio <ArrowUpRight size={20} aria-hidden="true"/>
+            </button>
+          </div>
+        </article>}
         <div className="vg-head">
-          <h1 className="font-serif">Recorridos <em>360°</em></h1>
+          <h2 className="font-serif">Departamentos</h2>
           {floors.length > 0 && <label className="vg-filter">
             <select aria-label="Filtrar por piso" value={floor} onChange={e=>{setOffset(0);setFloor(e.target.value)}}>
               <option value="">Todos los pisos</option>
@@ -175,26 +188,38 @@ const RecorridosContent = () => {
         .vg-brand{text-align:center;font-size:12px;text-transform:uppercase;letter-spacing:.21em;font-weight:600;color:#245f60}
         .vg-brand span{margin:0 6px}
         .vg-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:42px 0 26px}
-        .vg-head h1{font-size:clamp(38px,4.6vw,74px);line-height:1.1;letter-spacing:-.04em}
-        .vg-head em{color:#347b78;font-weight:400}
+        .vg-head h2{font-size:clamp(32px,3.4vw,56px);line-height:1.1;letter-spacing:-.04em}
+        .vg-intro{margin-top:36px;position:relative;isolation:isolate;overflow:hidden;border-radius:24px;background:#0a3939;color:#fff}
+        .vg-intro img,.vg-intro:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 43%;z-index:-2}
+        .vg-intro:after{content:"";background:linear-gradient(90deg,#062e30f7,#073335d9 29%,#062c3033 71%,transparent);z-index:-1}
+        .vg-copy{padding:clamp(34px,4.3vw,72px);min-height:clamp(325px,30vw,470px);display:flex;flex-direction:column;align-items:start;justify-content:center}
+        .vg-copy span{display:flex;align-items:center;gap:12px;color:#bcf8eb;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
+        .vg-copy span:before{content:"";width:28px;height:1px;background:currentColor}
+        .vg-copy h1{font-size:clamp(46px,5.1vw,82px);line-height:1.08;letter-spacing:-.045em;margin:14px 0}
+        .vg-copy p{max-width:380px;font-size:17px;line-height:1.5;color:#f5fffd}
+        .vg-copy button{margin-top:26px;display:flex;align-items:center;gap:22px;border-radius:50px;background:#adede0;color:#093b39;padding:14px 22px;cursor:pointer;font-size:16px;font-weight:600}
+        .vg-copy button:before{content:"";position:absolute;inset:0}
+        .vg-copy button:is(:hover,:focus-visible){background:white}
+        .vg-copy button:focus-visible{outline:3px solid white;outline-offset:5px}
+        @media(max-width:740px){.vg-intro{margin-top:38px;border-radius:19px}.vg-intro:after{background:linear-gradient(0deg,#072f31 1%,#052a2fd9 48%,transparent 95%)}.vg-copy{min-height:420px;padding:24px;justify-content:end}.vg-copy span{font-size:10px}.vg-copy h1{font-size:clamp(36px,9.8vw,50px);margin:11px 0}.vg-copy p{font-size:15px}.vg-copy button{margin-top:18px;font-size:15px}}
         .vg-filter{position:relative;display:flex;align-items:center}
         .vg-filter select{appearance:none;cursor:pointer;background:#fff;color:#174d4c;border:1px solid #b3cac5;border-radius:32px;padding:0 44px 0 19px;height:46px;font-size:16px}
         .vg-filter svg{position:absolute;right:16px;pointer-events:none}
-        .vg-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+        .vg-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
         .vg-card{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1.21;border-radius:18px;background:#1f5050;color:white;box-shadow:0 4px 12px #0c34340c}
         .vg-card img,.vg-card:after,.vg-card button:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
         .vg-card:after{content:"";background:linear-gradient(0deg,rgba(5,29,30,.88),rgba(5,25,25,.44) 24%,transparent 61%);pointer-events:none;z-index:-1}
         .vg-card img{z-index:-2;transition:transform .55s ease}
         .vg-caption{display:flex;flex-direction:column;justify-content:end;height:100%;padding:clamp(18px,1.8vw,32px);padding-right:78px}
         .vg-caption span{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.14em;margin-bottom:5px}
-        .vg-card h3{font-size:clamp(23px,2.15vw,38px);line-height:1.15;letter-spacing:-.025em}
+        .vg-card h3{font-size:clamp(22px,1.8vw,34px);line-height:1.15;letter-spacing:-.025em}
         .vg-card button{cursor:pointer;text-align:left;color:white}
         .vg-card button:before{content:""}
         .vg-card i{position:absolute;bottom:clamp(18px,1.8vw,32px);right:clamp(16px,1.6vw,30px);display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:1px solid #ffffffb0;background:#ffffff26;backdrop-filter:blur(14px);transition:background .2s,color .2s}
         .vg-card:is(:hover,:focus-within) i{background:#acf1e7;color:#103d3d}
         .vg-card:focus-within,.vg-filter select:focus-visible{outline:3px solid #14706c;outline-offset:4px}
         @media(hover:hover) and (prefers-reduced-motion:no-preference){.vg-card:hover img{transform:scale(1.045)}}
-        @media(max-width:1000px){.vg-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+        @media(max-width:1190px){.vg-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
         @media(max-width:640px){.vg-grid{grid-template-columns:1fr}.vg-brand{font-size:10px;letter-spacing:.13em}.vg-head{margin:38px 0 18px;align-items:start;flex-direction:column}.vg-card{aspect-ratio:1.33}.vg-card h3{font-size:27px}.vg-wrap{padding-top:37px}.vg-filter select{height:44px}.vg-caption{padding-bottom:20px}}
       `}</style>
     </div>
