@@ -26,8 +26,13 @@ function openVenecia(tour: Tour, legacy = false) {
   const url = new URL(tour.target, window.location.href);
   if (url.origin !== 'https://venecia.srv2057257.hstgr.cloud' ||
       url.pathname !== '/visor/' || !url.searchParams.has('tour')) return false;
-  if (legacy) window.location.replace(url.href);
-  else window.location.assign(url.href);
+  const id = url.searchParams.get('tour') || '';
+  if (!/^(edificio|[2-8]0[12])$/.test(id)) return false;
+  const local = new URL('/recorridos/' + id, window.location.origin);
+  if (url.searchParams.get('version') === 'entregable') local.searchParams.set('version','entregable');
+  local.hash = url.hash;
+  if (legacy) window.location.replace(local.href);
+  else window.location.assign(local.href);
   return true;
 }
 
