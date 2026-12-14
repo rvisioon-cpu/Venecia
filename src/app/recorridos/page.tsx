@@ -21,6 +21,16 @@ interface Tour {
   unitIdentifier?: string;
 }
 
+function openVenecia(tour: Tour, legacy = false) {
+  if (!tour.target) return false;
+  const url = new URL(tour.target, window.location.href);
+  if (url.origin !== 'https://venecia.srv2057257.hstgr.cloud' ||
+      url.pathname !== '/visor/' || !url.searchParams.has('tour')) return false;
+  if (legacy) window.location.replace(url.href);
+  else window.location.assign(url.href);
+  return true;
+}
+
 const RecorridosContent = () => {
   const [tours, setTours] = useState<Tour[]>([]);
   const [selectedTour, setSelectedTour] = useState<Tour | null>(null);
@@ -61,6 +71,14 @@ const RecorridosContent = () => {
         setLoading(false);
       }
     }
+    try {
+      const saved = JSON.parse(sessionStorage.getItem('venecia-gallery') || 'null');
+      sessionStorage.removeItem('venecia-gallery');
+      if (saved) {
+        setFloor(saved.floor);
+        setOffset(saved.offset);
+      }
+    } catch {}
     loadTours();
   }, []);
 
@@ -69,12 +87,17 @@ const RecorridosContent = () => {
     const tourId = searchParams.get('tourId');
     if (tourId && tours.length > 0) {
         const found = tours.find(t => t.id === tourId);
-        if (found) setSelectedTour(found);
+        if (found && !openVenecia(found, true)) setSelectedTour(found);
     }
   }, [searchParams, tours]);
 
   const handleTourClick = (tour: Tour) => {
-      setSelectedTour(tour);
+      try {
+        sessionStorage.setItem('venecia-gallery', JSON.stringify({
+          floor, offset: document.querySelector('.v-gallery')?.scrollTop || 0
+        }));
+      } catch {}
+      if (!openVenecia(tour)) setSelectedTour(tour);
   };
 
   const closeViewer = () => {
