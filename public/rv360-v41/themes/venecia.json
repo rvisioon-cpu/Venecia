@@ -1,0 +1,14 @@
+{
+  "brand": "Venecia",
+  "symbol": "V",
+  "font": "Georgia, serif",
+  "accent": "#8ae2d5",
+  "ink": "#103838",
+  "panel": "#092f32",
+  "paper": "#f8fafb",
+  "wood": "#0c5255",
+  "metal": "#737d7a",
+  "logo": "/rv360-v41/cima-prince.png",
+  "primary": "#0c5a5b",
+  "ui": "Inter, system-ui, sans-serif"
+}

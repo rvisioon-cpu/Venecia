@@ -23,6 +23,20 @@ if ((engineMedia || pathname.startsWith('/recorridos/')) && (request.method === 
       const value = request.headers.get(name);
       if (value) headers.set(name,value);
     }
+    // Solo caras públicas completas. Las peticiones de rangos y las condicionales
+    // deben seguir llegando al origen con sus cabeceras intactas.
+    const shared = engineMedia && request.method === 'GET' && !Array.from(headers.keys()).length &&
+      /^\/media\/[a-f0-9]{24}\/(?:[frblud]|tiles\/1\/[frblud]0_0)\.jpg$/.test(resource)
+      && typeof caches !== 'undefined' && caches.default;
+    const key = shared && new Request(new URL(pathname,request.url).href);
+    if (shared) {
+      const cached = await shared.match(key).catch(()=>null);
+      if (cached) {
+        const h = new Headers(cached.headers);
+        h.set('X-Venecia-Cache','HIT');
+        return new Response(cached.body,{status:200,headers:h});
+      }
+    }
     const upstream = await fetch('https://venecia.srv2057257.hstgr.cloud' + resource, {
       method: request.method, headers, redirect: 'manual'
     });
@@ -36,6 +50,12 @@ if ((engineMedia || pathname.startsWith('/recorridos/')) && (request.method === 
     }
     result.set('cache-control',mediaAsset?'public,max-age=86400':'public,max-age=3600');
     result.set('x-content-type-options','nosniff');
-    return new Response(upstream.body,{status:upstream.status,headers:result});
+    const response = new Response(upstream.body,{status:upstream.status,headers:result});
+    if (shared && upstream.status === 200 && /^image\/jpeg/i.test(result.get('content-type')||'')) {
+      response.headers.set('X-Venecia-Cache','MISS');
+      const store = shared.put(key,response.clone()).catch(()=>{});
+      if (typeof ctx !== 'undefined' && ctx?.waitUntil) ctx.waitUntil(store);
+    }
+    return response;
   }
 }
