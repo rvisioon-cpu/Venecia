@@ -1,5 +1,7 @@
 "use client";
 
+import { veneciaUrl } from "@/lib/venecia-tour";
+
 import React, { useState, useTransition, useMemo, useEffect } from "react";
 import { getAssetUrl } from "@/utils/assets";
 import {
@@ -137,6 +139,8 @@ export default function UnitsDashboard({
     photosPlansText: "",
     photosBalconyText: "",
   });
+
+  const nativeTour = veneciaUrl(unitForm.identifier, unitForm.floorId);
 
   // Unit Deletion
   const [isDeleteUnitConfirmOpen, setIsDeleteUnitConfirmOpen] = useState(false);
@@ -1192,11 +1196,17 @@ export default function UnitsDashboard({
                   </label>
                   <input
                     type="url"
-                    placeholder="https://my.matterport.com/show/..."
+                    placeholder={nativeTour || "https://…"}
                     value={unitForm.tourUrl}
                     onChange={(e) => setUnitForm({ ...unitForm, tourUrl: e.target.value })}
                     className="input input-bordered w-full"
                   />
+                  {nativeTour && (
+                    <button type="button" className="text-brand-orange underline py-2 text-xs text-left"
+                      onClick={() => setUnitForm({ ...unitForm, tourUrl: nativeTour })}>
+                      Usar recorrido de Venecia
+                    </button>
+                  )}
                 </div>
               </div>
 

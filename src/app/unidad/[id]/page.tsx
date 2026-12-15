@@ -1,4 +1,6 @@
 "use client";
+
+import { tourLink, viewerPath } from "@/lib/venecia-tour";
 import { useState, useRef, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Share2, X, MoreVertical, Menu, Ruler, Bed, Bath, PanelRightOpen, Rotate3d, ImageIcon, ChevronLeft, ChevronRight, Mail, FileText } from 'lucide-react';
@@ -153,6 +155,13 @@ const UnitPage = () => {
     // --- TRANSITION HANDLERS ---
     const handleViewChange = (newMode: 'furnished' | 'unfurnished' | 'plans' | 'gallery' | 'tour') => {
         if (!unitId || newMode === viewMode) return;
+        if (newMode === 'tour' && unit?.tourUrl) {
+            const path = viewerPath(tourLink(unit.tourUrl, unit.identifier, floor?.id), viewMode === 'unfurnished');
+            if (path) {
+                window.location.assign(path);
+                return;
+            }
+        }
 
         // Overlay toggling (Gallery / Tour)
         if (['gallery', 'tour'].includes(newMode)) {
@@ -676,6 +685,7 @@ const UnitPage = () => {
                     <div className="lg:hidden flex flex-col items-end gap-3">
                         <FullScreenToggle />
                         <button
+                            aria-label="Más opciones de la unidad"
                             onClick={() => setIsMobileMenuOpen(true)}
                             className="p-3 rounded-full bg-brand-primary/80 text-white hover:bg-brand-primary backdrop-blur-md border border-white/20 shadow-lg transition-colors"
                         >

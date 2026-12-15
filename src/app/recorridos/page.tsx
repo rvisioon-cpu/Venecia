@@ -1,5 +1,7 @@
 "use client";
 
+import { viewerPath } from "@/lib/venecia-tour";
+
 import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
@@ -23,14 +25,9 @@ interface Tour {
 
 function openVenecia(tour: Tour, legacy = false) {
   if (!tour.target) return false;
-  const url = new URL(tour.target, window.location.href);
-  if (url.origin !== 'https://venecia.srv2057257.hstgr.cloud' ||
-      url.pathname !== '/visor/' || !url.searchParams.has('tour')) return false;
-  const id = url.searchParams.get('tour') || '';
-  if (!/^(edificio|[2-8]0[12])$/.test(id)) return false;
-  const local = new URL('/recorridos/' + id, window.location.origin);
-  if (url.searchParams.get('version') === 'entregable') local.searchParams.set('version','entregable');
-  local.hash = url.hash;
+  const path = viewerPath(tour.target);
+  if (!path) return false;
+  const local = new URL(path, window.location.origin);
   if (legacy) window.location.replace(local.href);
   else window.location.assign(local.href);
   return true;

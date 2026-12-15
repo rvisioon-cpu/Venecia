@@ -1,7 +1,9 @@
 "use server";
 
+import { tourLink, viewerPath } from "@/lib/venecia-tour";
+
 import { getDb } from "@/lib/db";
-import { floors, units, logs } from "@/lib/db/schema";
+import { floors, units, logs, tours } from "@/lib/db/schema";
 import { eq, and, isNull, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
@@ -120,7 +122,7 @@ export async function getFloorsData() {
           subtitle,
           description: '',
           images: u.gallery ? (u.gallery as string[]) : [],
-          tourUrl: u.tourUrl || undefined,
+          tourUrl: tourLink(u.tourUrl || "", u.identifier, String(f.level)) || undefined,
           assetId,
           x: coords?.x,
           y: coords?.y,
@@ -257,11 +259,12 @@ export async function deleteFloor(id: string) {
 
 export async function getUnits() {
   const db = await getDb();
-  return await db
+  const rows = await db
     .select()
     .from(units)
     .where(isNull(units.deletedAt))
     .orderBy(units.identifier);
+  return rows.map(u => ({ ...u, tourUrl: tourLink(u.tourUrl || "", u.identifier, u.floorId) }));
 }
 
 export async function createUnit(data: {
@@ -294,7 +297,7 @@ export async function createUnit(data: {
       bathrooms: data.bathrooms || 0,
       areaSqm: data.areaSqm || 0,
       state: data.state || "AVAILABLE",
-      tourUrl: data.tourUrl || "",
+      tourUrl: tourLink(data.tourUrl || "", data.identifier, data.floorId),
       photosFurnished: data.photosFurnished || [],
       photosUnfurnished: data.photosUnfurnished || [],
       photosPlans: data.photosPlans || [],
@@ -350,7 +353,7 @@ export async function updateUnit(
       bathrooms: data.bathrooms,
       areaSqm: data.areaSqm,
       state: data.state,
-      tourUrl: data.tourUrl,
+      tourUrl: data.tourUrl === undefined ? undefined : tourLink(data.tourUrl, data.identifier, original.floorId),
       photosFurnished: data.photosFurnished || [],
       photosUnfurnished: data.photosUnfurnished || [],
       photosPlans: data.photosPlans || [],
@@ -359,6 +362,16 @@ export async function updateUnit(
     })
     .where(eq(units.id, id))
     .returning();
+
+  const oldLink = tourLink(original.tourUrl || "", original.identifier, original.floorId);
+  const link = updatedUnit.tourUrl;
+  if (link && link !== oldLink && viewerPath(link)) {
+    await db.update(tours)
+      .set({ targetUrl: link, updatedAt: new Date() })
+      .where(and(eq(tours.unitId, id), isNull(tours.deletedAt)));
+    revalidatePath("/dashboard/tours");
+    revalidatePath("/recorridos");
+  }
 
   await logAction(db, session, "UPDATE", "unit", id, {
     before: { identifier: original.identifier, state: original.state },

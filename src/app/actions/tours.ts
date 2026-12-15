@@ -1,5 +1,7 @@
 "use server";
 
+import { tourLink } from "@/lib/venecia-tour";
+
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { getDb } from "@/lib/db";
 import { tours, units, floors } from "@/lib/db/schema";
@@ -10,7 +12,7 @@ import { auth } from "@/auth";
 export async function getToursAdmin() {
   const db = await getDb();
 
-  return await db
+  const rows = await db
     .select({
       id: tours.id,
       title: tours.title,
@@ -24,18 +26,20 @@ export async function getToursAdmin() {
       createdAt: tours.createdAt,
       unitIdentifier: units.identifier,
       floorName: floors.name,
+      floorId: units.floorId,
     })
     .from(tours)
     .leftJoin(units, eq(tours.unitId, units.id))
     .leftJoin(floors, eq(units.floorId, floors.id))
     .where(isNull(tours.deletedAt))
     .orderBy(asc(tours.order), desc(tours.createdAt));
+  return rows.map(t => ({ ...t, targetUrl: tourLink(t.targetUrl, t.unitIdentifier, t.floorId) }));
 }
 
 export async function getToursPublic() {
   const db = await getDb();
 
-  return await db
+  const rows = await db
     .select({
       id: tours.id,
       title: tours.title,
@@ -49,12 +53,14 @@ export async function getToursPublic() {
       createdAt: tours.createdAt,
       unitIdentifier: units.identifier,
       floorName: floors.name,
+      floorId: units.floorId,
     })
     .from(tours)
     .leftJoin(units, eq(tours.unitId, units.id))
     .leftJoin(floors, eq(units.floorId, floors.id))
     .where(and(eq(tours.isActive, true), isNull(tours.deletedAt)))
     .orderBy(asc(tours.order), desc(tours.createdAt));
+  return rows.map(t => ({ ...t, targetUrl: tourLink(t.targetUrl, t.unitIdentifier, t.floorId) }));
 }
 
 export async function uploadTour(formData: FormData) {
@@ -67,7 +73,7 @@ export async function uploadTour(formData: FormData) {
   const title = formData.get("title") as string;
   const subtitle = formData.get("subtitle") as string || null;
   const type = formData.get("type") as "building" | "unit" || "building";
-  const targetUrl = formData.get("targetUrl") as string;
+  const targetUrl = tourLink(String(formData.get("targetUrl") || "").trim());
   const unitId = formData.get("unitId") as string || null;
   const existingThumbnailUrl = formData.get("existingThumbnailUrl") as string || null;
   const order = Number(formData.get("order")) || 0;
@@ -151,6 +157,7 @@ export async function uploadTour(formData: FormData) {
   }
 
   revalidatePath("/dashboard/tours");
+  revalidatePath("/dashboard/units");
   revalidatePath("/recorridos");
   return newTour;
 }
@@ -165,7 +172,7 @@ export async function updateTour(id: string, formData: FormData) {
   const title = formData.get("title") as string;
   const subtitle = formData.get("subtitle") as string || null;
   const type = formData.get("type") as "building" | "unit" || "building";
-  const targetUrl = formData.get("targetUrl") as string;
+  const targetUrl = tourLink(String(formData.get("targetUrl") || "").trim());
   const unitId = formData.get("unitId") as string || null;
   const existingThumbnailUrl = formData.get("existingThumbnailUrl") as string || null;
   const order = Number(formData.get("order")) || 0;
@@ -264,6 +271,7 @@ export async function updateTour(id: string, formData: FormData) {
   }
 
   revalidatePath("/dashboard/tours");
+  revalidatePath("/dashboard/units");
   revalidatePath("/recorridos");
   return updatedTour;
 }
@@ -283,6 +291,7 @@ export async function toggleTourActive(id: string, active: boolean) {
     .returning();
 
   revalidatePath("/dashboard/tours");
+  revalidatePath("/dashboard/units");
   revalidatePath("/recorridos");
   return updated;
 }
@@ -318,6 +327,7 @@ export async function deleteTour(id: string) {
   }
 
   revalidatePath("/dashboard/tours");
+  revalidatePath("/dashboard/units");
   revalidatePath("/recorridos");
   return { success: true };
 }

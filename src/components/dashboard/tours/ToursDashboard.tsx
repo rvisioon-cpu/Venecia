@@ -1,5 +1,7 @@
 "use client";
 
+import { tourLink, veneciaUrl } from "@/lib/venecia-tour";
+
 import { useState, useTransition, useMemo } from "react";
 import { 
   Plus, 
@@ -146,6 +148,9 @@ export default function ToursDashboard({ initialTours, units, media, currentUser
     return units.find(u => u.id === unitId);
   }, [units, unitId]);
 
+  const nativeTour = type === "building" ? veneciaUrl("edificio")
+    : veneciaUrl(selectedUnitObject?.identifier, selectedUnitObject?.floorId);
+
   const openAddModal = () => {
     setEditingTour(null);
     setTitle("");
@@ -214,7 +219,7 @@ export default function ToursDashboard({ initialTours, units, media, currentUser
         formData.append("title", title);
         formData.append("subtitle", subtitle);
         formData.append("type", type);
-        formData.append("targetUrl", targetUrl);
+        formData.append("targetUrl", tourLink(targetUrl.trim(), selectedUnitObject?.identifier, selectedUnitObject?.floorId));
         formData.append("order", String(order));
         if (type === "unit") {
           formData.append("unitId", unitId);
@@ -520,7 +525,10 @@ export default function ToursDashboard({ initialTours, units, media, currentUser
                 </label>
                 <select
                   value={type}
-                  onChange={(e) => setType(e.target.value as "building" | "unit")}
+                  onChange={(e) => {
+                    setType(e.target.value as "building" | "unit");
+                    if (targetUrl === nativeTour) setTargetUrl("");
+                  }}
                   className="select select-bordered w-full text-sm"
                 >
                   <option value="building">Edificio (General / Showroom)</option>
@@ -566,6 +574,9 @@ export default function ToursDashboard({ initialTours, units, media, currentUser
                               key={unit.id}
                               type="button"
                               onClick={() => {
+                                if (!targetUrl || targetUrl === nativeTour) {
+                                  setTargetUrl(veneciaUrl(unit.identifier, unit.floorId));
+                                }
                                 setUnitId(unit.id);
                                 setUnitSearch(unit.identifier);
                                 setIsUnitDropdownOpen(false);
@@ -574,7 +585,7 @@ export default function ToursDashboard({ initialTours, units, media, currentUser
                                 isSelected ? "bg-base-200 font-bold" : ""
                               }`}
                             >
-                              <span>Unidad {unit.identifier}</span>
+                              <span>Unidad {unit.identifier}{["801","802"].includes(unit.identifier) ? (unit.floorId === "floor_9" ? " · Nivel 2" : " · Nivel 1") : ""}</span>
                               {isSelected && <Check className="w-3.5 h-3.5 text-brand-orange" />}
                               
                               {/* FREE Badge: White text, blue bg */}
@@ -610,13 +621,17 @@ export default function ToursDashboard({ initialTours, units, media, currentUser
                 <input
                   type="url"
                   required
-                  placeholder="https://kuula.co/share/..."
+                  placeholder={nativeTour || "https://…"}
                   value={targetUrl}
                   onChange={(e) => setTargetUrl(e.target.value)}
                   className="input input-bordered w-full text-sm font-mono"
                 />
                 <span className="label-text-alt text-gray-500 text-[10px] leading-tight mt-1">
-                  Pega el enlace directo de Kuula, Matterport u otra plataforma.
+                  {nativeTour ? (
+                    <button type="button" className="text-brand-orange underline py-2 text-xs" onClick={() => setTargetUrl(nativeTour)}>
+                      Usar recorrido de Venecia
+                    </button>
+                  ) : "Pega el enlace directo del recorrido."}
                 </span>
               </div>
 
