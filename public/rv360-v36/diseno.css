@@ -1,0 +1,114 @@
+/* Venecia · navegación */
+:root{--cristal:linear-gradient(128deg,#123e40f5,#06272cef);--borde:1px solid #d9fffa42}
+#tools,nav,#status,#sheet{background:var(--cristal);border:var(--borde);box-shadow:0 8px 32px #00181d38,inset 0 1px #fff2;backdrop-filter:blur(19px)}
+#brand{box-shadow:0 4px 22px #001b2026}
+#tools button,#tools #vr{border-radius:50%;min-width:42px;height:42px;min-height:42px;padding:0}
+#tools #vr{width:42px;font-size:13px}
+footer{background:linear-gradient(transparent,#021b1eb5);padding-top:85px}
+#title{font-size:clamp(25px,2.65vw,44px);letter-spacing:-.025em;text-wrap:balance}
+#section{display:flex;align-items:center;gap:10px;color:#dcfff7;letter-spacing:.15em}
+#section:before{content:'';height:1px;width:24px;background:#a4eadb}
+#mini{border-radius:16px;padding:4px;background:#fff9;border:1px solid white;bottom:120px;box-shadow:0 6px 25px #05202142}
+nav,#vistas,nav button{display:flex;align-items:center;justify-content:center}
+nav{border-radius:22px;padding:7px;gap:3px}
+nav button{border-radius:15px;min-height:49px;padding:0 15px;font-size:14px;gap:8px}
+nav svg,#spots svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.65;flex:none}
+nav>button svg{color:var(--accent)}
+#vistas{padding:4px;border-radius:17px;gap:3px;background:#00191e91;box-shadow:inset 0 1px 4px #00141666;border:1px solid #b8eee634}
+#vistas button{font-size:14px;min-height:43px;gap:8px;padding:0 14px;border-radius:13px}
+#actual{background:#a4efdd;color:#092f32;cursor:default;opacity:1;box-shadow:0 2px 7px #00161966,inset 0 1px #fff8}
+#actual svg{stroke-width:2.5;width:17px}
+#vistas.vacio #actual{order:1}
+#vistas #compare{color:#fff;background:#ffffff12;box-shadow:inset 0 0 0 1px #d6fff638}
+#vistas #compare:hover,#vistas #compare:focus-visible{background:#396163;box-shadow:inset 0 0 0 1px var(--accent)}
+nav button:active:not(:disabled){transform:scale(.96)}
+#spots button.plate{
+ width:89px!important;height:77px;min-width:0;padding:0;display:flex;flex-direction:column;gap:0;
+ border-radius:9px;background:linear-gradient(119deg,#f7efe1,#c5ad89 27%,#fff3db 58%,#b59b74);
+ box-shadow:0 6px 13px #160e0961,0 1px 0 1px #493825,inset 0 1px #fff;outline:none;border:0;color:#153639
+}
+#spots button.plate strong{display:block;font:normal 32px/1 Georgia,serif;letter-spacing:.045em;text-shadow:0 1px #fffc;margin:auto}
+#spots button.plate span{display:flex;align-items:center;justify-content:center;gap:5px;font:650 11px var(--ui);letter-spacing:.035em;background:#0c4142;color:white;width:calc(100% - 4px);height:26px;margin-bottom:2px;border-radius:2px 2px 7px 7px}
+#spots button.plate svg{width:14px;height:14px}
+#spots button.plate:is(:hover,:focus-visible){outline:2px solid #e7fff9;outline-offset:4px}
+#spots button.plate:is(:hover,:focus-visible) span{background:#146563}
+#spots button:is(.exit,.lift){background:var(--cristal);border:1px solid #cdf7ed;gap:8px;font-size:14px;min-height:46px;color:white}
+#spots button:is(.walk,.ascensor,.escalera){border:1px solid #fff9;background:#082f33bb;color:white;backdrop-filter:blur(8px);box-shadow:0 2px 14px #0819163d,inset 0 0 0 4px #ffffff26}
+#spots button:is(.walk,.ascensor,.escalera) svg{width:26px;height:26px}
+#spots button:is(.walk,.ascensor,.escalera) span{display:none;position:absolute;bottom:calc(100% + 8px);background:#092f32f5;color:white;border-radius:11px;width:max-content;max-width:165px;font:550 13px var(--ui);padding:9px 13px}
+#spots button:is(.walk,.ascensor,.escalera):is(:hover,:focus-visible) span{display:block}
+#spots button:is(.walk,.ascensor,.escalera):is(:hover,:focus-visible){background:#0c5a5b;color:white}
+#sheet:has(.botonera){width:min(360px,94vw,62dvh);max-height:none;padding:0;border:none;border-radius:13px;background:none;box-shadow:0 16px 55px #0008;overflow:hidden}
+#sheet:has(.botonera)::backdrop{background:#01161c6b;backdrop-filter:blur(6px)}
+#sheet:has(.botonera) :is(.heading,#content){padding:0}
+#sheet:has(.botonera) h2{display:none}
+#sheet:has(.botonera) #close{position:absolute;top:6.77%;left:90%;transform:translate(-50%,-50%);color:transparent;z-index:2}
+#sheet:has(.botonera) #close:hover{background:#0c525522}
+#content .botonera{position:relative;display:block}
+.botonera canvas{width:100%;display:block}
+#content .botonera button{position:absolute;width:42%;height:14.3%;min-width:0;min-height:0;padding:0;margin:0;color:transparent;background:none;box-shadow:none;font-size:0}
+#content .botonera button:focus-visible{outline:2px solid #0c5a5b}
+.viaje :is(header,footer,#status){visibility:hidden}
+@media(max-width:1100px){
+ nav button{flex-direction:column;gap:3px;padding:0 12px;font-size:12px}
+ #vistas button{flex-direction:row;font-size:13px;padding:0 10px}
+ #title{font-size:25px}
+}
+@media(max-width:900px){
+ nav button{padding:0 9px}
+ #vistas button{flex-direction:column;gap:2px;font-size:11px;padding:3px 9px}
+ #vistas svg{height:18px}
+ #title{font-size:21px}
+ #section{font-size:10px}
+}
+@media(max-width:720px) and (orientation:portrait){
+ footer{justify-content:center;align-items:center}
+ #place{position:fixed;top:80px;left:14px;max-width:calc(100vw - 177px);background:#092f32de;border-radius:13px;padding:11px 12px}
+ #mini{top:80px;bottom:auto}
+ #title{font-size:18px}
+ #section{font-size:9px;letter-spacing:1px}
+ #section:before{display:none}
+ #spots button.plate{width:76px!important;height:68px}
+ #spots button.plate strong{font-size:27px}
+ nav{padding:5px;gap:1px;max-width:calc(100vw - 12px)}
+ nav button{font-size:11px;min-width:42px;padding:0 6px}
+ #vistas button{padding:4px 7px}
+ #vistas{padding:3px;border-radius:16px}
+ #tools button,#tools #vr{min-width:36px;min-height:36px;width:36px;height:36px}
+}
+@media(max-width:365px){
+ #vistas button,nav button{padding:3px;font-size:10px}
+ nav button{min-width:38px}
+ #vistas{gap:1px}
+}
+@media(max-height:490px){
+ footer{padding:20px 12px 9px}
+ header{padding:9px 12px}
+ #title{font-size:18px}
+ nav button{padding:0 6px;font-size:11px}
+ #vistas button{padding:3px 6px}
+ #spots button.plate{width:66px!important;height:57px}
+ #spots button.plate strong{font-size:23px}
+ #spots button.plate span{height:20px;font-size:10px}
+}
+@media(max-width:690px) and (orientation:landscape){body:has(#vistas:not([hidden])) #place{display:none}}
+@media(prefers-reduced-motion:no-preference){
+ #sheet[open]{animation:abrir .22s ease-out}
+ #place{animation:abrir .32s ease-out}
+ @keyframes abrir{from{opacity:0;translate:0 6px}}
+}
+#spots button.plate{transition:box-shadow .18s,outline-color .18s}
+#spots button.plate:hover,#spots button.plate:focus-visible{background:linear-gradient(119deg,#f7efe1,#c5ad89 27%,#fff3db 58%,#b59b74)}
+@media(max-width:720px) and (orientation:portrait){
+ #spots button{margin-top:0}
+ #spots button:is(.walk,.ascensor,.escalera){max-height:44px}
+}
+#content :is(a,button)>img,#content .elegir{width:66px;height:51px;object-fit:cover;border-radius:9px;flex:none;box-shadow:0 0 0 1px #fff3}
+#content .elegir{display:grid;place-items:center;font-size:26px;color:var(--accent);background:#05292e}
+#content :is(a,button):has(img,.elegir){padding:7px;gap:14px;border-radius:15px;font-size:15px}
+#content :is(a,button):has(img,.elegir):after{content:'';border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(45deg);width:7px;height:7px;margin:0 12px 0 auto;flex:none}
+#sheet:not(:has(.botonera)) .heading{border-bottom:1px solid #ffffff2b;padding-bottom:12px}
+#sheet:not(:has(.botonera)) #close{background:#fff1}
+#sheet:not(:has(.botonera)) #close:hover{background:#fff3}
+#sheet:not(:has(.botonera)) .grid:not(.tours) button{border:1px solid #ffffff12}
+@media(max-width:550px){#content .tours{grid-template-columns:1fr}}

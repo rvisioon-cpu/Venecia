@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Venecia · Recorrido 360°</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/rv360-v36/style.css" />
+  <link rel="stylesheet" href="/rv360-v36/venecia.css"><link rel="stylesheet" href="/rv360-v36/diseno.css"><link rel="stylesheet" href="/rv360-v36/guia.css"></head>
+  <body>
+    <main
+      id="stage"
+      tabindex="0"
+      aria-label="Panorama 360. Arrastra para girar o usa las flechas del teclado."
+    >
+      <canvas id="view"></canvas>
+      <div id="spots"></div>
+    </main>
+    <header>
+      <button id="brand" aria-label="Cambiar de recorrido">
+        <span id="symbol"></span><span id="project"></span><span>⌄</span>
+      </button>
+      <div id="tools">
+        <button id="audio" aria-label="Activar sonido"></button>
+        <button id="screen" aria-label="Pantalla completa"></button>
+        <button id="vr" aria-label="Entrar en VR">VR</button>
+      </div>
+    </header>
+    <button id="mini" aria-label="Ampliar plano" hidden></button>
+    <footer>
+      <div id="place">
+        <small id="section"></small>
+        <h1 id="title"></h1>
+      </div>
+      <nav>
+        <button id="floors" hidden>Pisos</button
+        ><button id="map" hidden>Plano</button
+        ><button id="compare" hidden>Ver entregable</button
+        ><button id="paths">Explorar</button>
+      </nav>
+    </footer>
+    <div id="status" role="status">Preparando Venecia…</div>
+    <dialog id="sheet">
+      <div class="heading">
+        <h2></h2>
+        <button id="close" aria-label="Cerrar">×</button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <script type="module" src="/rv360-v36/app.js"></script>
+  </body>
+</html>
+
+

@@ -1,5 +1,6 @@
 // Only public, read-only resources of the Venecia viewer. Never forward cookies.
-if (pathname.startsWith('/recorridos/') && (request.method === 'GET' || request.method === 'HEAD')) {
+const engineMedia = pathname.startsWith('/showrooms/venecia/media/') || pathname.startsWith('/showrooms/venecia/audio/');
+if ((engineMedia || pathname.startsWith('/recorridos/')) && (request.method === 'GET' || request.method === 'HEAD')) {
   const isTour = /^\/recorridos\/(edificio|[2-8]0[12])\/?$/.test(pathname);
   const isScript = pathname === '/recorridos/visor/pantalla35.js';
   if (isTour || isScript) {
@@ -11,10 +12,12 @@ if (pathname.startsWith('/recorridos/') && (request.method === 'GET' || request.
       'x-content-type-options': 'nosniff'
     }});
   }
-  const resource = pathname.slice('/recorridos'.length);
+  const resource = engineMedia
+    ? pathname.slice('/showrooms/venecia'.length).replace(/^\/audio\//, '/media/audio/')
+    : pathname.slice('/recorridos'.length);
   const viewerAsset = /^\/visor\/(?:lib\/)?[\w-]+(?:\.[\w-]+)*\.(?:css|js|glb|png|svg|webp|woff2?)$/.test(resource);
   const mediaAsset = /^\/media\/(?:[a-f0-9]{24}\/(?:tiles\/\d+\/)?[\w-]+\.(?:jpg|webp)|audio\/(?:edificio|[2-8]0[12])\.mp3)$/.test(resource);
-  if (viewerAsset || mediaAsset) {
+  if ((!engineMedia && viewerAsset) || mediaAsset) {
     const headers = new Headers();
     for (const name of ['range','if-none-match','if-modified-since','if-range']) {
       const value = request.headers.get(name);

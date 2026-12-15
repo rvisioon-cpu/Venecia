@@ -15,7 +15,7 @@ const original = readFileSync(workerPath, 'utf-8');
 // Add ASSETS-based and R2-based static file serving before the Next.js handler.
 // Cloudflare Pages injects env.ASSETS and env.R2 automatically.
 const tours = readFileSync('recorridos/worker.js','utf8')
-  .replace('__VENECIA_HTML__', () => JSON.stringify(readFileSync('recorridos/visor.html','utf8')))
+  .replace('__VENECIA_HTML__', () => JSON.stringify(readFileSync('recorridos/visor36.html','utf8')))
   .replace('__VENECIA_JS__', () => JSON.stringify(readFileSync('recorridos/pantalla35.js','utf8')));
 const patch = `
 // Serve static assets via Cloudflare Pages ASSETS and R2 bindings
