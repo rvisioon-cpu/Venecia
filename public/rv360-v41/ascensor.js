@@ -1,5 +1,5 @@
 import * as T from './vendor/three.js'
-import {cabinSurface,veneciaLift} from './acero.js'
+import {cabinSurface,veneciaLift,badge43,whenLogoReady} from './acero.js'
 import {canvasMesh} from './core/canvas.js'
 
 // Se conserva el control del recorrido, el sonido y la cola del motor.
@@ -13,13 +13,16 @@ export function ascensor(e,$){
    const here=number(e.scene.id),panel=veneciaLift(here,floors)
    list.classList.add('botonera')
    list.prepend(panel.canvas)
+   whenLogoReady(()=>panel.refresh())
    panel.canvas.setAttribute('aria-hidden','true')
    list.querySelectorAll('button').forEach((b,i)=>{
      const n=i+1,[,x,y]=panel.zones.find(z=>z[0]===n)
-     b.style.left=(x-38)/panel.W*100+'%'
-     b.style.top=(y-38)/panel.H*100+'%'
+     b.style.left=(x-49)/panel.W*100+'%'
+     b.style.top=(y-43)/panel.H*100+'%'
      b.setAttribute('aria-label','Piso '+n+' · '+floors[i].name+(here===n?' · Estás aquí':''))
      b.setAttribute('aria-current',String(here===n))
+     b.dataset.floor=floors[i].hall
+     b.disabled=here===n
      b.onpointerenter=b.onfocus=()=>panel.paint(n)
      b.onpointerdown=()=>panel.paint(n,n)
      b.onpointerleave=b.onblur=b.onpointercancel=()=>panel.paint()
@@ -58,19 +61,30 @@ export function ascensor(e,$){
    frame.width=1200;frame.height=240
    const c=frame.getContext('2d')
    c.drawImage(cabinSurface(2),0,0,1200,240)
-   c.fillStyle='#111d1c';c.beginPath();c.roundRect(326,41,548,147,12);c.fill()
-   c.fillStyle='#fff9df';c.shadowBlur=24;c.shadowColor='#fffdda';c.fillRect(12,219,1176,8)
+   c.fillStyle='#03272b';c.beginPath();c.roundRect(326,41,548,147,12);c.fill()
+   c.fillStyle='#c8fff4';c.shadowBlur=24;c.shadowColor='#82efdb';c.fillRect(12,219,1176,8)
    const lintel=canvasMesh(T,frame,1.56,.312)
    lintel.position.set(0,.58,-1.36);lintel.renderOrder=24;group.add(lintel)
    display.position.set(0,.584,-1.35)
    display.scale.set(.89,.89,1)
+   const mark=badge43()
+   const plaque=canvasMesh(T,mark.canvas,.55,.55*4/9)
+   plaque.name='Venecia · Pueblo Libre'
+   plaque.renderOrder=26;plaque.position.set(-1.07,0,-1.34)
+   group.add(plaque)
+   whenLogoReady(()=>{
+     if(!group.parent)return
+     panel.refresh();board.material.map.needsUpdate=true
+     mark.render();plaque.material.map.needsUpdate=true
+   })
    const nativeMap=board.material.map,action=board.userData.action
    apply(board,panel.canvas)
-   board.scale.set(.53/.49,.53*532/360/(.49*390/432),1)
-   board.position.set(1.01,-.04,-1.32)
+   board.scale.set(.56/.49,.56*532/360/(.49*390/432),1)
+   board.position.set(1.07,0,-1.32)
+   board.userData.centers=Object.fromEntries(panel.zones.map(([n,x,y])=>[floors[n-1].hall,[x/panel.W,1-y/panel.H]]))
    board.userData.action=hit=>{
      const x=hit.uv.x*360,y=(1-hit.uv.y)*532
-     const zone=panel.zones.find(([n,a,b])=>n&&x>=a-37&&x<a+112&&Math.abs(y-b)<39)
+     const zone=panel.zones.find(([n,a,b])=>n&&Math.abs(x-a)<=49&&y>=b-43&&y<=b+60)
      if(!zone)return
      const i=zone[0]-1
      action({uv:{x:(i%3+.5)/3,y:1-(Math.floor(i/3)+.5)/3}})
@@ -95,6 +109,8 @@ export function ascensor(e,$){
          }
        }
        const portrait=e.camera.aspect<.96
+       plaque.visible=!portrait
+       plaque.scale.x=1/u
        const offset=portrait?-.5:0,ratio=portrait?.9:1
        for(const section of sections){
          const x=section.position

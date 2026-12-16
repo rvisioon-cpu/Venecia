@@ -1,9 +1,137 @@
 // Arte de Venecia v35 adaptado al selector y las superficies del motor.
 export function cabinSurface(kind){const canvas=document.createElement('canvas'),w=canvas.width=kind===2?1024:640,h=canvas.height=kind===2?192:1024,c=canvas.getContext('2d');let seed=734+kind;const random=()=>((seed=seed*16807%2147483647)/2147483647);function fill(x,y,a,b,colors,vertical=false){const g=c.createLinearGradient(x,y,vertical?x:x+a,vertical?y+b:y);colors.forEach((col,i)=>g.addColorStop(i/(colors.length-1),col));c.fillStyle=g;c.fillRect(x,y,a,b)}if(kind===1){c.translate(w,0);c.scale(-1,1)}fill(0,0,w,h,kind===2?['#475051','#9a9f9b','#c5c6be','#a5a7a1','#565e5d']:['#424a49','#858986','#aaa9a1','#bcbdb7','#b3b4ae','#9da29f','#737d7a','#858d8b','#a5a8a2']);fill(0,0,w,h,['#141b1cce','#fff6e51e','#0000','#05151926','#161f2070'],true);for(let i=0;i<15500;i++){c.fillStyle=random()>.5?'#fff1':'#15171810';c.fillRect(random()*w,random()*(h+320)-320,random()*.82,random()*370)}if(kind!==2){fill(w-14,0,14,h,['#9ea19c','#e5e5dc','#686e69','#252827','#090f0f']);fill(0,0,28,h,['#111815cc','#0000']);fill(0,h-8,w,8,['#0000','#090f0f'],true)}else{fill(0,0,w,10,['#141f20','#fff7','#0000'],true);fill(0,h-15,w,15,['#0000','#151b1b','#050b0a'],true)}return canvas}
-export function veneciaLift(currentFloor,stops,cabin=false){const canvas=document.createElement('canvas'),W=360,H=532,scale=cabin?2:3;canvas.width=W*scale;canvas.height=H*scale;const c=canvas.getContext('2d');c.scale(scale,scale);const zones=[[7,62,219],[8,226,219],[5,62,302],[6,226,302],[3,62,385],[4,226,385],[1,62,468],[2,226,468],[0,324,36]];const desc=n=>stops[n-1].name;function grad(g,...colors){colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g}const linear=(...a)=>grad(c.createLinearGradient(...a.splice(0,4)),...a),gold='#f6dfaf',ink='#041b1e';function box(x,y,w,h,r,color){c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=color;c.fill()}function disc(x,y,r,col){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=col;c.fill()}function txt(t,x,y,font,color,spacing=0){c.fillStyle=color;c.textBaseline='middle';c.textAlign='center';c.font=font;c.letterSpacing=spacing+'px';c.fillText(t,x,y)}function line(x,y,a,b,col,width=1){c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.strokeStyle=col;c.lineWidth=width;c.stroke()}const metal=(x,y)=>grad(c.createConicGradient(-.5,x,y),'#8b9999','#f6fcfa','#bec6c6','#768483','#fff','#acb6b8','#fff','#687a7b','#8b9999');const dark='#073e40';const face=document.createElement('canvas');face.width=canvas.width;face.height=canvas.height;let seed=938;const rnd=()=>((seed=seed*16807%2147483647)/2147483647);const etch=(t,x,y,font,color='#172e2f',space=0)=>{txt(t,x,y+.8,font,'#ffffffab',space);txt(t,x,y,font,color,space)};const steel=(x,y,a)=>grad(c.createConicGradient(a,x,y),'#b0b3ae','#f8faf7','#d7dad7','#abaea9','#e0e1dd','#faf9f4','#b5bab8','#9fa5a4','#d7d9d7','#f6f8f6','#b0b3ae');box(0,0,360,532,13,'#242828');box(1,1,358,528,12,linear(0,0,359,41,'#8c9090','#fff','#585c57','#e9ebe9','#fff','#575854'));box(3,3,354,524,10,linear(0,0,352,23,'#9ea6a5','#c4cbc9','#e5e7e2','#d5d7d3','#b1b8b6','#c5c9c5','#ecede9','#acb1ae'));box(3,3,354,524,10,linear(0,0,50,529,'#fff3','#fff0','#14302c12','#1c24212b'));c.save();c.clip();for(let j=0;j<5900;j++){const x=3+rnd()*354,y=rnd()*650-110;line(x,y,x,y+10+rnd()*190,rnd()<.5?'#fff2':'#20262816',rnd()*.58)}c.restore();line(12,3,348,3,'#ffffffcc');line(12,526,348,526,'#2c383896');etch('Venecia',180,35,'32px Georgia,serif','#0c5a5b',-1);box(24,64,312,92,7,'#f4f6f3');box(24,62,312,92,7,'#393e3d');box(26,64,308,89,6,'#060d0d');box(29,67,302,83,4,linear(30,64,295,155,'#223030','#101918','#080f0f','#142826'));box(29,67,302,83,4,linear(57,50,196,114,'#ffffff04','#ffffff16','#ffffff04','#ffffff00'));const digits=['','00100011000010000100001000010001110','11110000010000111110100001000011111','11110000010000101110000010000111110','10010100101001011111000100001000010','11111100001000011110000010000111110','01110100001000011110100011000101110','11111000010001000100010000100001000','01110100011000101110100011000101110'];for(let i=0;i<35;i++){let on=currentFloor&&digits[currentFloor||1][i]==='1';c.save();if(on){c.shadowBlur=13;c.shadowColor='#42ffdb'}disc(64+i%5*7,87+Math.floor(i/5)*7,2.55,on?'#a3ffec':'#253836');c.restore()}line(121,86,121,131,'#95d2c144');txt(currentFloor?'PISO ACTUAL':'VENECIA',202,96,'600 11px Arial','#a3dfd2',1.8);txt(currentFloor?desc(currentFloor):'Elegir piso',202,121,'19px Arial','#e0fff6');for(let x=282;x<=303;x+=5)for(let y=89;y<=130;y+=5){disc(x,y+.55,1.24,'#637470');disc(x,y,1.24,'#020606')}for(const [n,x,y] of zones){if(!n)continue;etch(desc(n),x+69,y+1,'600 14px Arial');c.save();c.shadowBlur=13;c.shadowOffsetY=9;c.shadowColor='#0009';disc(x,y,34,'#111');c.restore();disc(x,y,35,linear(x,y-35,x,y+35,'#292e2c','#777','#fefefd'));disc(x,y,34,'#151919');disc(x,y,32.7,metal(x,y));disc(x,y,30.4,linear(x,y-30,x,y+30,'#292d2e','#191d1e','#515451'));disc(x,y,28,'#060c0d')}for(let i=-4;i<=4;i++){disc(180+i*6,511.9,1.6,'#ffffffa0');disc(180+i*6,511,1.65,'#313937');disc(180+i*6,510.5,1.25,'#090e0e')}face.getContext('2d').drawImage(canvas,0,0);let rideTarget=0,queued=0;function paint(hover=-1,pressed=-1){c.clearRect(0,0,W,H);c.drawImage(face,0,0,W,H);if(!cabin){if(hover===0)disc(324,36,15,'#0c5a5b33');line(318,30,330,42,dark,1.65);line(330,30,318,42,dark,1.65)}for(const [n,x,y] of zones){if(!n)continue;const lit=n===(rideTarget||currentFloor)||n===queued,hot=hover===n,down=pressed===n,Y=y+(down?1.4:-1);if(lit||hot||down){c.save();c.shadowBlur=lit||down?25:10;c.shadowColor='#00efd3';disc(x,y,30.1,lit||down?'#7cffe7':'#befff2');c.restore();disc(x,y,27.5,'#032d2c')}disc(x,y+1,26.7,linear(x,y-25,x,y+27,'#eee','#a3a8a5','#454c4b','#151a1b'));disc(x,Y,26.3,linear(x,Y-26,x,Y+26,'#fff','#aeb0ae','#484e4b'));disc(x,Y,25.1,steel(x,Y,-.36+n*.026));for(let j=2;j<25;j+=.47){c.beginPath();c.arc(x,Y,j,0,Math.PI*2);c.lineWidth=.23;c.strokeStyle=j%1<.5?'#ffffff49':'#343a3a25';c.stroke()}if(down)disc(x,Y,25,'#10202042');etch(n,x,Y+1,'500 26px Arial','#101717')}}function destination(to,next){
-rideTarget=to;queued=next;paint()
-box(29,67,302,83,4,linear(30,64,295,155,'#223030','#101918','#080f0f','#142826'))
-txt(next?'SIGUIENTE PARADA':'DESTINO',180,92,'600 12px Arial','#a3dfd2',2)
-txt('Piso '+(next||to)+' · '+desc(next||to),180,121,'21px Arial','#e0fff6')
+// Un lienzo para la cabina, el selector táctil y el panel de la palma.
+const logo = new Image()
+logo.src = '/identity/logo_venecia_transparent.png'
+const steel=['#5b8583','#e0f3ef','#88a3a3','#fcfff7','#67918e']
+const mint='#99f4dc'
+const dial=(c,x,y,r,color)=>{
+  c.beginPath()
+  c.arc(x,y,r,0,Math.PI*2)
+  c.fillStyle=color
+  c.fill()
 }
-paint();return {destination,canvas,zones,desc,paint,W,H}};
+function paint(c,x0,y0,x1,y1,...colors){
+  const g=c.createLinearGradient(x0,y0,x1,y1)
+  colors.forEach((s,i)=>g.addColorStop(i/(colors.length-1),s))
+  return g
+}
+function plate(c,x,y,w,h,r,fill,stroke){
+  c.beginPath()
+  c.roundRect(x,y,w,h,r)
+  c.fillStyle=fill
+  c.fill()
+  if(stroke){c.lineWidth=1;c.strokeStyle=stroke;c.stroke()}
+}
+function label(c,text,x,y,font,color,size,spacing=0,align='center'){
+  c.save()
+  c.font=font+' system-ui'
+  c.textAlign=align
+  c.textBaseline='middle'
+  c.fillStyle=color
+  if('letterSpacing' in c)c.letterSpacing=spacing+'px'
+  c.fillText(text,x,y,size)
+  c.restore()
+}
+let stamp
+function signature(c,x,y,w){
+  if(!logo.naturalWidth){
+    label(c,'VENECIA',x,y-6,'500 22px','#fff',w,6)
+    label(c,'PUEBLO LIBRE',x,y+16,'600 10px',mint,w,2)
+    return
+  }
+  if(!stamp){
+    stamp=document.createElement('canvas')
+    stamp.width=1080;stamp.height=Math.round(1080*logo.naturalHeight/logo.naturalWidth)
+    const g=stamp.getContext('2d')
+    g.imageSmoothingQuality='high'
+    g.drawImage(logo,0,0,stamp.width,stamp.height)
+    g.globalCompositeOperation='source-in'
+    g.fillStyle=paint(g,0,0,0,stamp.height,'#fff','#f6fffc','#ecfffa',mint)
+    g.fillRect(0,0,1080,stamp.height)
+  }
+  const h=w*stamp.height/stamp.width
+  c.drawImage(stamp,x-w/2,y-h/2,w,h)
+}
+function face(c,w,h){
+  plate(c,1,1,w-2,h-2,23,'#03191c','#000b')
+  plate(c,3,3,w-6,h-6,21,paint(c,0,0,w,h*.45,...steel))
+  plate(c,7,7,w-14,h-14,17,paint(c,0,0,w*.4,h,'#136164','#0a4145','#072e32','#0b494b'),'#042326')
+  plate(c,12,12,w-24,h-24,13,'transparent','#a2efdd61')
+}
+export function badge43(){
+  const cv=document.createElement('canvas')
+  cv.width=1080;cv.height=480
+  const c=cv.getContext('2d')
+  function render(){c.setTransform(3,0,0,3,0,0);face(c,360,160);signature(c,180,80,265)}
+  render()
+  return {canvas:cv,render}
+}
+export function whenLogoReady(fn){
+  if(!logo.complete)logo.addEventListener('load',fn,{once:true})
+}
+function key(c,x,y,n,lit,hot,down){
+  c.save()
+  c.translate(x,y+(down?1.3:0))
+  c.shadowBlur=13;c.shadowOffsetY=6;c.shadowColor='#0009'
+  dial(c,0,0,38,'#011a1a')
+  c.shadowColor='transparent';c.shadowOffsetY=0
+  dial(c,0,0,37,paint(c,-25,-25,25,25,...steel))
+  dial(c,0,0,34,'#051f21')
+  if(lit||hot){
+    c.shadowColor='#40ffe0';c.shadowBlur=lit?22:13
+    dial(c,0,0,32.7,lit?'#c1fff0':mint)
+    c.shadowBlur=0
+  }
+  const colors=lit?['#e4fff7','#94efda','#5dd4c0']:hot?['#229f99','#0f7376','#084e51']:['#196668','#0c484c','#062d30']
+  dial(c,0,0,30,paint(c,-4,-30,4,30,...colors))
+  c.beginPath();c.arc(0,0,28,0,Math.PI*2)
+  c.lineWidth=.9;c.strokeStyle=lit?'#ffffffbc':'#baffeb42';c.stroke()
+  label(c,n,0,0,'600 27px',lit?'#062e32':'#f7fffe',50)
+  c.restore()
+}
+export function veneciaLift(currentFloor,stops,cabin=false){
+  const W=360,H=532,canvas=document.createElement('canvas')
+  canvas.width=W*3;canvas.height=H*3
+  const c=canvas.getContext('2d')
+  c.scale(3,3)
+  const desc=n=>stops[n-1]?.name||''
+  const zones=stops.map((f,i)=>[i+1,i<2?128+i*104:76+((i-2)%3)*104,428-Math.floor((i+1)/3)*110])
+  let ride=0,queued=0
+  const backing=document.createElement('canvas')
+  backing.width=canvas.width;backing.height=canvas.height
+  function backdrop(){
+    face(c,W,H)
+    signature(c,180,48,195)
+    plate(c,27,88,306,66,10,paint(c,0,88,0,154,'#021719','#05292c'),'#9dbab6')
+    plate(c,100,99,1,44,0,'#9cdfd475')
+    for(const x of [32,230])plate(c,x,502,98,1,0,'#a9dcd376')
+    for(let i=-2;i<=2;i++)for(let j=-1;j<=1;j++){
+      dial(c,180+i*9,503+j*5,1.5,'#40807e')
+      dial(c,180+i*9,502+j*5,1.5,'#001f22')
+    }
+    backing.getContext('2d').drawImage(canvas,0,0)
+  }
+  function paintPanel(hover=0,pressed=0){
+    c.clearRect(0,0,W,H)
+    c.drawImage(backing,0,0,W,H)
+    const focus=queued||ride||hover||currentFloor
+    const title=queued?'SIGUIENTE PARADA':ride||hover&&hover!==currentFloor?'DESTINO':currentFloor?'PISO ACTUAL':'ASCENSOR'
+    c.save()
+    c.shadowColor='#75f7db99';c.shadowBlur=14
+    label(c,focus||'↕',64,120,'500 36px',mint,55)
+    c.restore()
+    label(c,title,117,109,'650 11px',mint,205,1.7,'left')
+    label(c,!focus?'Elige un piso':focus===1?desc(1):'Dptos. '+desc(focus),117,132,'500 18px','#f4fdfc',202,0,'left')
+    for(const [n,x,y] of zones){
+      const lit=n===(ride||currentFloor)||n===queued
+      key(c,x,y,n,lit,n===hover,n===pressed)
+      label(c,desc(n),x,y+51,'600 14px',lit||n===hover?mint:'#e6f6f3',100,.15)
+    }
+  }
+  backdrop()
+  paintPanel()
+  return {canvas,W,H,zones,desc,paint:paintPanel,
+    destination(to,next){ride=to;queued=next;paintPanel()},
+    refresh(){backdrop();paintPanel()}}
+}

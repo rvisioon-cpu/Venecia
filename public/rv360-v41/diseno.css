@@ -38,15 +38,15 @@ nav button:active:not(:disabled){transform:scale(.96)}
 #spots button:is(.walk,.ascensor,.escalera) span{display:none;position:absolute;bottom:calc(100% + 8px);background:#092f32f5;color:white;border-radius:11px;width:max-content;max-width:165px;font:550 13px var(--ui);padding:9px 13px}
 #spots button:is(.walk,.ascensor,.escalera):is(:hover,:focus-visible) span{display:block}
 #spots button:is(.walk,.ascensor,.escalera):is(:hover,:focus-visible){background:#0c5a5b;color:white}
-#sheet:has(.botonera){width:min(360px,94vw,62dvh);max-height:none;padding:0;border:none;border-radius:13px;background:none;box-shadow:0 16px 55px #0008;overflow:hidden}
-#sheet:has(.botonera)::backdrop{background:#01161c6b;backdrop-filter:blur(6px)}
+#sheet:has(.botonera){width:min(380px,94vw,64dvh);max-height:none;padding:0;border:none;border-radius:23px;background:none;box-shadow:0 16px 55px #0008;overflow:hidden}
+#sheet:has(.botonera)::backdrop{background:radial-gradient(ellipse,#0a464953,#03191ec4);backdrop-filter:blur(10px)}
 #sheet:has(.botonera) :is(.heading,#content){padding:0}
 #sheet:has(.botonera) h2{display:none}
-#sheet:has(.botonera) #close{position:absolute;top:6.77%;left:90%;transform:translate(-50%,-50%);color:transparent;z-index:2}
-#sheet:has(.botonera) #close:hover{background:#0c525522}
+#sheet:has(.botonera) #close{position:absolute;top:6.77%;left:90%;transform:translate(-50%,-50%);color:#c2f7eb;z-index:2;font:400 25px system-ui;border-radius:50%;width:44px;height:44px;padding:0}
+#sheet:has(.botonera) #close:hover{background:#9effed22}
 #content .botonera{position:relative;display:block}
 .botonera canvas{width:100%;display:block}
-#content .botonera button{position:absolute;width:42%;height:14.3%;min-width:0;min-height:0;padding:0;margin:0;color:transparent;background:none;box-shadow:none;font-size:0}
+#content .botonera button{position:absolute;width:27.222%;height:19.36%;min-width:0;min-height:0;padding:0;margin:0;color:transparent;background:none;box-shadow:none;font-size:0}
 #content .botonera button:focus-visible{outline:2px solid #0c5a5b}
 .viaje :is(header,footer,#status){visibility:hidden}
 @media(max-width:1100px){
@@ -112,3 +112,8 @@ nav button:active:not(:disabled){transform:scale(.96)}
 #sheet:not(:has(.botonera)) #close:hover{background:#fff3}
 #sheet:not(:has(.botonera)) .grid:not(.tours) button{border:1px solid #ffffff12}
 @media(max-width:550px){#content .tours{grid-template-columns:1fr}}
+
+#sheet:has(.botonera) #content .botonera button{border:0;display:block;border-radius:30%;background:none;box-shadow:none;opacity:1}
+#sheet:has(.botonera) #content .botonera button>*{display:none}
+#sheet:has(.botonera) #content .botonera button:focus-visible{outline:2px solid #adffeb;outline-offset:-3px}
+#sheet:has(.botonera) #content .botonera button:disabled{cursor:default}

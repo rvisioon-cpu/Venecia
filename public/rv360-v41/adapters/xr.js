@@ -83,7 +83,7 @@ export function xr(e, $) {
             ? model.p.floors.map((f) => ({
                 ...f,
                 id: f.hall,
-                active: f.hall === scene.id,
+                active: f.hall === scene.id || f.landing === scene.id,
                 caption:
                   model.p.doors
                     .filter((d) => d.hall === f.hall)

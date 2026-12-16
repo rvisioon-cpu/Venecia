@@ -1,3 +1,4 @@
+import {veneciaLift,whenLogoReady} from '../acero.js'
 import { canvasMesh } from '../core/canvas.js'
 export function panel(
   ctx,
@@ -228,24 +229,8 @@ export function createMenu(T, world, reducedMotion, theme) {
     ctx.restore()
   }
   // Accesos desde la calle y las zonas comunes. Reutilizar las teclas del ascensor.
-  function floorCap(b) {
-    const hot = b === highlight || b.floor.active
-    panel(
-      ctx,
-      b.x + 4,
-      b.y + 4,
-      b.w - 8,
-      b.h - 8,
-      22,
-      hot ? theme.accent : theme.panel,
-      theme.paper,
-    )
-    ctx.fillStyle = hot ? theme.ink : theme.paper
-    ctx.font = 'bold 26px system-ui'
-    ctx.fillText(b.floor.code, b.x + b.w / 2, b.y + b.h * 0.36, b.w - 14)
-    ctx.font = '500 16px system-ui'
-    ctx.fillText(b.floor.caption, b.x + b.w / 2, b.y + b.h * 0.73, b.w - 14)
-  }
+  let lift
+  const left=25, top=4, scaleLift=462/360
   function draw() {
     if (!mesh) return
     const c = ctx
@@ -271,23 +256,19 @@ export function createMenu(T, world, reducedMotion, theme) {
       panel(c, 14, layout.y, 484, layout.h, 31, '#24170514', '#fff9edb3', 2)
     } else {
       if (options.floors) {
-        glass(15, layout.y - 9, 482, layout.h + 18, 39)
-        c.fillStyle = theme.accent
-        c.font = '600 19px system-ui'
-        c.fillText('ELIGE UN PISO', 256, 134)
-        for (const x of [54, 351])
-          panel(c, x, 133, 107, 1.5, 1, theme.accent + '55')
+        lift.paint(highlight?.number)
+        c.drawImage(lift.canvas,left,top,lift.W*scaleLift,lift.H*scaleLift)
+      } else {
+        if (!options.swap) glass(122, 9, 268, 67, 33)
+        c.fillStyle = '#fff5df'
+        c.font = '550 21px system-ui'
+        c.fillText(theme.brand, 256, 43, 244)
       }
-      if (!options.swap) glass(122, 9, 268, 67, 33)
-      c.fillStyle = '#fff5df'
-      c.font = '550 21px system-ui'
-      c.fillText(theme.brand, 256, 43, 244)
     }
     const w = 206
     glass((width - w) / 2, height - 80, w, 70, 35)
     for (const b of buttons) {
       if (b.floor) {
-        floorCap(b)
         continue
       }
       if (b.glyph === 'variant') {
@@ -367,12 +348,13 @@ export function createMenu(T, world, reducedMotion, theme) {
     const dual = o.plans.length > 1,
       y = dual ? 159 : 109,
       h = plan ? Math.round((484 * plan.height) / plan.width) : 0
-    layout = o.floors ? { y: 109, h: 520 } : { y, h }
+    layout = o.floors ? { y: 13, h: 665 } : { y, h }
     height = plan || o.floors ? layout.y + layout.h + 111 : 176
-    physicalWidth = plan && plan.width / plan.height > 1.6 ? 0.93 : 0.72
+    physicalWidth = o.floors ? .83 : plan && plan.width / plan.height > 1.6 ? 0.93 : 0.72
+    Object.assign(grip,o.floors?{x:48,y:34,w:62,h:62}:{x:12,y:8,w:98,h:68})
     buttons = [
       grip,
-      { glyph: 'close', x: 428, y: 8, w: 68, h: 68, action: close },
+      { glyph: 'close', x: o.floors?402:428, y: o.floors?34:8, w: o.floors?62:68, h: o.floors?62:68, action: close },
     ]
     if (o.swap) {
       buttons.push({
@@ -421,23 +403,19 @@ export function createMenu(T, world, reducedMotion, theme) {
       }
     }
     if (o.floors) {
-      const cols = Math.max(3, Math.ceil(Math.sqrt(o.floors.length))),
-        rows = Math.ceil(o.floors.length / cols)
-      const w = 458 / cols,
-        h = 450 / rows
-      o.floors.forEach((item, i) =>
+      const current=o.floors.findIndex(item=>item.active)+1
+      const artwork=lift=veneciaLift(current,o.floors)
+      whenLogoReady(()=>{if(mesh&&lift===artwork){lift.refresh();draw()}})
+      lift.zones.forEach(([number,x,y])=>{
+        const item=o.floors[number-1]
         buttons.push({
-          floor: item,
-          x: 27 + (i % cols) * w,
-          y: 162 + Math.floor(i / cols) * h,
-          w,
-          h,
-          action: () => {
-            if (!item.active) o.selectFloor(item.id)
-          },
-        }),
-      )
-    }
+          floor:item,number,
+          x:left+(x-49)*scaleLift,y:top+(y-43)*scaleLift,
+          w:98*scaleLift,h:103*scaleLift,
+          action:()=>{if(!item.active)o.selectFloor(item.id)}
+        })
+      })
+    }else lift=null
     const tools = [
       { glyph: o.audible ? 'sound' : 'muted', action: o.audio },
       { glyph: 'exit', action: o.exit },
@@ -506,7 +484,7 @@ export function createMenu(T, world, reducedMotion, theme) {
       Math.atan2(forward.x, -forward.z) - (physicalWidth > 0.8 ? 0.445 : 0.41)
     mesh.position
       .copy(position)
-      .add(new T.Vector3(Math.sin(yaw) * 1.38, -0.2, -Math.cos(yaw) * 1.38))
+      .add(new T.Vector3(Math.sin(yaw) * 1.38, o.floors ? -.08 : -.2, -Math.cos(yaw) * 1.38))
     mesh.lookAt(position)
     if (!reducedMotion) {
       mesh.material.opacity = toggle.material.opacity = 0
