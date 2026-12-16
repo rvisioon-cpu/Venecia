@@ -31,6 +31,7 @@ export function xr(e, $) {
     }
   }
   function start(session) {
+    const hands=trackedHands(T,world)
     const menu = createMenu(T, world, e.reduced, theme)
     const labels = new T.Group()
     room.add(labels)
@@ -217,7 +218,7 @@ export function xr(e, $) {
       if (Array.from(ev.removed).includes(menu.dragSource)) menu.release()
     })
     session.addEventListener('visibilitychange', () => menu.release())
-    session.addEventListener('squeeze', toggle)
+    session.addEventListener('squeeze',ev=>{if(!ev.inputSource?.hand)toggle()})
     session.addEventListener('select', (ev) => {
       if (
         captured === ev.inputSource ||
@@ -236,6 +237,7 @@ export function xr(e, $) {
         for (const [name, fn] of Object.entries(hooks))
           events.removeEventListener(name, fn)
         menu.close()
+        hands.dispose()
         dispose(labels)
         dispose(reticle)
         dispose(line)
@@ -253,6 +255,7 @@ export function xr(e, $) {
       palmUsed = false,
       handRaised = false
     const wrist = new T.Vector3(),
+      pinky=new T.Vector3(),across=new T.Vector3(),along=new T.Vector3(),
       indexBase = new T.Vector3(),
       middleTip = new T.Vector3(),
       indexTip = new T.Vector3()
@@ -281,36 +284,36 @@ export function xr(e, $) {
         hand &&
         frame.getJointPose &&
         joint(frame, hand, space, 'wrist', wrist) &&
-        joint(frame, hand, space, 'index-finger-phalanx-proximal', indexBase) &&
-        joint(frame, hand, space, 'middle-finger-tip', middleTip) &&
-        joint(frame, hand, space, 'index-finger-tip', indexTip)
+        (joint(frame,hand,space,'index-finger-phalanx-proximal',indexBase) ||
+         joint(frame,hand,space,'middle-finger-phalanx-proximal',indexBase))
       ) {
         towardHead.copy(head.transform.position).sub(wrist)
-        const distance = towardHead.length(),
-          knuckle = indexBase.distanceTo(wrist)
+        const distance=towardHead.length(), base=indexBase.distanceTo(wrist)
         towardHead.normalize()
-        gaze
-          .set(0, 0, -1)
-          .applyQuaternion(orientation.copy(head.transform.orientation))
-        handRaised =
-          distance > 0.18 &&
-          distance < 0.9 &&
-          gaze.dot(towardHead) < -0.6 &&
-          normal.dot(towardHead) > (palmUsed ? 0.18 : 0.4) &&
-          indexTip.distanceTo(wrist) > 1.24 * knuckle &&
-          middleTip.distanceTo(wrist) > 1.28 * knuckle
+        gaze.set(0,0,-1).applyQuaternion(head.transform.orientation)
+        // Los nudillos permiten reconocer la palma aunque el reloj de la muñeca esté girado.
+        if(joint(frame,hand,space,'pinky-finger-phalanx-proximal',pinky)){
+          across.subVectors(pinky,wrist).cross(along.subVectors(indexBase,wrist))
+          if(across.lengthSq()>1e-7)normal.copy(across).normalize()
+        }
+        const index=joint(frame,hand,space,'index-finger-tip',indexTip)
+        const middle=joint(frame,hand,space,'middle-finger-tip',middleTip)
+        const extended=(index||middle)&&(!index||indexTip.distanceTo(wrist)>1.16*base)&&
+          (!middle||middleTip.distanceTo(wrist)>1.2*base)
+        handRaised=base>.02 && distance>.14 && distance<1.05 &&
+          gaze.dot(towardHead)<-.48 && normal.dot(towardHead)>(palmUsed?.10:.28) && extended
       }
       if (!handRaised) {
-        palmSince = null
-        if (time - lastPalmAt > 280) palmUsed = false
+        if(time-lastPalmAt>85)palmSince=null
+        if(time-lastPalmAt>400)palmUsed=false
         return
       }
       lastPalmAt = time
       if (palmUsed || e.busy || menu.dragSource) return
       palmSince ??= time
-      if (time - palmSince >= 260) {
+      if (time - palmSince >= 200) {
         palmUsed = true
-        toggle()
+        if(!menu.mesh)toggle()
       }
     }
     e.xr = true
@@ -327,6 +330,7 @@ export function xr(e, $) {
         room.rotation.y += T.MathUtils.degToRad(first - e.heading())
         first = null
       }
+      hands(frame,space,session.inputSources)
       observePalm(time, frame, space, head)
       menu.update(time)
       world.updateMatrixWorld(true)
@@ -398,4 +402,61 @@ export function xr(e, $) {
       return true
     }
   }
+}
+
+export function pearlMesh(T,buffer,side){
+ const bytes=new DataView(buffer),jsonEnd=20+bytes.getUint32(12,true);
+ const asset=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,20,jsonEnd-20)));
+ const primitive=asset.meshes[0].primitives[0],geometry=new T.BufferGeometry();
+ function attribute(index){
+  const a=asset.accessors[index],view=asset.bufferViews[a.bufferView];
+  const width={SCALAR:1,VEC3:3,VEC4:4,MAT4:16}[a.type],Type={5121:Uint8Array,5123:Uint16Array,5126:Float32Array}[a.componentType];
+  return new T.BufferAttribute(new Type(buffer,jsonEnd+8+(view.byteOffset||0)+(a.byteOffset||0),a.count*width),width);
+ }
+ for(const [standard,three] of Object.entries({POSITION:'position',NORMAL:'normal',JOINTS_0:'skinIndex',WEIGHTS_0:'skinWeight'})){
+  geometry.setAttribute(three,attribute(primitive.attributes[standard]));
+ }
+ geometry.setIndex(attribute(primitive.indices));
+ const skin=asset.skins[0],inverse=attribute(skin.inverseBindMatrices).array;
+ const bones=skin.joints.map(id=>{const bone=new T.Bone();bone.name=asset.nodes[id].name;bone.matrixAutoUpdate=false;return bone});
+ const material=new T.MeshStandardMaterial({color:0xe4e5e1,roughness:.48,metalness:0,transparent:true,opacity:.57,depthWrite:false});
+ const mesh=new T.SkinnedMesh(geometry,material);
+ mesh.name='Mano perla '+side;mesh.visible=false;mesh.frustumCulled=false;mesh.renderOrder=2;
+ mesh.add(...bones);mesh.bind(new T.Skeleton(bones,bones.map((_,i)=>new T.Matrix4().fromArray(inverse,16*i))),new T.Matrix4());
+ return mesh;
+}
+export function trackedHands(T,world){
+ const models=new Map(),abort=new AbortController();
+ const group=new T.Group();world.add(group);group.add(new T.HemisphereLight(0xffffff,0x8b817b,1.9));
+ for(const [x,y,z,intensity] of [[-2,3,3,2.2],[2,1,-1,2.4]]){
+  const light=new T.DirectionalLight(0xfffaf2,intensity);light.position.set(x,y,z);group.add(light);
+ }
+ async function load(side,file){
+  const url=new URL((location.hostname==='127.0.0.1'||location.hostname==='localhost'?'/':'/recorridos/visor/')+file,location.origin);
+  for(let attempt=0;attempt<2&&!abort.signal.aborted;attempt++){
+   try{
+    const response=await fetch(url,{signal:abort.signal});
+    if(!response.ok)throw Error('HTTP '+response.status);
+    const data=await response.arrayBuffer();if(abort.signal.aborted)return;
+    const mesh=pearlMesh(T,data,side);models.set(side,mesh);group.add(mesh);return;
+   }catch(error){if(attempt===1&&!abort.signal.aborted)console.warn('Mano '+side,error)}
+  }
+ }
+ load('left','perla-izquierda.glb');load('right','perla-derecha.glb');
+ function update(frame,space,sources){
+  for(const mesh of models.values())mesh.visible=false;
+  if(!frame.getJointPose)return;
+  for(const source of sources){
+   const mesh=models.get(source.handedness);if(!source.hand||!mesh)continue;
+   let tracked=true;
+   for(const bone of mesh.skeleton.bones){
+    const joint=source.hand.get(bone.name),pose=joint&&frame.getJointPose(joint,space);
+    if(!pose?.transform.matrix){tracked=false;break}
+    bone.matrix.fromArray(pose.transform.matrix);bone.matrixWorldNeedsUpdate=true;
+   }
+   mesh.visible=tracked;
+  }
+ }
+ update.dispose=()=>{abort.abort();group.removeFromParent();for(const mesh of models.values()){mesh.geometry.dispose();mesh.material.dispose();mesh.skeleton.dispose()}};
+ return update;
 }
