@@ -5,6 +5,22 @@ const titleCase=s=>s.charAt(0)+s.slice(1).toLocaleLowerCase('es');
 
 const query=new URLSearchParams(location.search);
 const tour=location.pathname.split('/')[2];
+// Count a successfully rendered tour once, not preloads or scene-to-scene movement.
+let tourReadyForAnalytics=false, tourVisitStarted=false;
+function measureTourVisit(){
+  if (!tourReadyForAnalytics || tourVisitStarted || document.hidden || document.prerendering || !crypto.randomUUID) return;
+  tourVisitStarted=true;
+  document.removeEventListener('visibilitychange',measureTourVisit);
+  document.removeEventListener('prerenderingchange',measureTourVisit);
+  const body=JSON.stringify({tourKey:tour,eventId:crypto.randomUUID()});
+  const send=()=>fetch('/api/analytics/tour-open',{
+    method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:true,credentials:'omit'
+  });
+  send().then(r=>{if (r.status===503) setTimeout(()=>send().catch(()=>{}),1000)}).catch(()=>{});
+}
+document.addEventListener('visibilitychange',measureTourVisit);
+document.addEventListener('prerenderingchange',measureTourVisit);
+
 const paths=new Map();
 for(const [unit,project] of Object.entries(proyectos)){
  const names=new Map(),ids=new Map();
@@ -119,7 +135,7 @@ for(const row of all){
 }
 
 
-let warmTimer,warmEpoch=0;function stopWarmup(){clearTimeout(warmTimer);warmEpoch++}function warmNeighbor(key,mode=modo,from=trail.at(-1)?.key,xr=false){stopWarmup();const c=navigator.connection;if(c?.saveData||/2g|3g/.test(c?.effectiveType||'')||document.hidden&&!xr)return;const epoch=warmEpoch,alt=mode==='amoblado'?'entregable':'amoblado';let exits=(datosModo(key,mode)?.points||[]).map(p=>p[0]).filter(k=>k!==from&&rows.get(k)?.side&&datosModo(k,mode));const seq=proyecto.items[proyecto.items.findIndex(i=>i.key===key)+1]?.key;if(exits.includes(seq))exits=[seq,...exits.filter(k=>k!==seq)];const jobs=[];for(const f of 'frblud'){if(exits.length)jobs.push(mediaURL(exits[0],mode,f+'.jpg'));if(!xr&&datosModo(key,alt)&&datosModo(key,alt).asset!==datosModo(key,mode).asset)jobs.push(mediaURL(key,alt,f+'.jpg'))}if(exits[1]&&!xr&&(!c||c.downlink>=6))for(const f of 'frblud')jobs.push(mediaURL(exits[1],mode,f+'.jpg'));warmTimer=setTimeout(()=>{function take(){if(epoch!==warmEpoch||!jobs.length||document.hidden&&!xr)return;const img=new Image();img.fetchPriority='low';img.decoding='async';if(!xr)img.crossOrigin='anonymous';img.onload=img.onerror=take;img.src=jobs.shift()}for(let i=0;i<(xr?2:3);i++)take()},xr?180:90)};const coverHD=document.createElement('div');coverHD.id='vn-hd';coverHD.setAttribute('aria-hidden','true');el('vista').after(coverHD);let hdSeq=0;function holdHD(key){hdSeq++;coverHD.style.setProperty('--primer-plano','url("'+rutaCara(key,'f')+'")');coverHD.classList.add('waiting');el('vista').setAttribute('aria-busy','true')}function showHD(){const id=hdSeq;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(id!==hdSeq||!viewer||viewer.getScene()!==current.key)return;coverHD.classList.remove('waiting');el('vista').setAttribute('aria-busy','false');warmNeighbor(viewer.getScene());if(screenTrip?.target===current.key)screenTrip.ready()}))}function failHD(){screenTrip?.cancel();hdSeq++;coverHD.classList.remove('waiting');el('vista').setAttribute('aria-busy','false');el('aviso-vr').textContent='No se pudo cargar la panorámica completa. Vuelve a abrir el ambiente.';el('aviso-vr').hidden=false};let current=null,viewer=null;
+let warmTimer,warmEpoch=0;function stopWarmup(){clearTimeout(warmTimer);warmEpoch++}function warmNeighbor(key,mode=modo,from=trail.at(-1)?.key,xr=false){stopWarmup();const c=navigator.connection;if(c?.saveData||/2g|3g/.test(c?.effectiveType||'')||document.hidden&&!xr)return;const epoch=warmEpoch,alt=mode==='amoblado'?'entregable':'amoblado';let exits=(datosModo(key,mode)?.points||[]).map(p=>p[0]).filter(k=>k!==from&&rows.get(k)?.side&&datosModo(k,mode));const seq=proyecto.items[proyecto.items.findIndex(i=>i.key===key)+1]?.key;if(exits.includes(seq))exits=[seq,...exits.filter(k=>k!==seq)];const jobs=[];for(const f of 'frblud'){if(exits.length)jobs.push(mediaURL(exits[0],mode,f+'.jpg'));if(!xr&&datosModo(key,alt)&&datosModo(key,alt).asset!==datosModo(key,mode).asset)jobs.push(mediaURL(key,alt,f+'.jpg'))}if(exits[1]&&!xr&&(!c||c.downlink>=6))for(const f of 'frblud')jobs.push(mediaURL(exits[1],mode,f+'.jpg'));warmTimer=setTimeout(()=>{function take(){if(epoch!==warmEpoch||!jobs.length||document.hidden&&!xr)return;const img=new Image();img.fetchPriority='low';img.decoding='async';if(!xr)img.crossOrigin='anonymous';img.onload=img.onerror=take;img.src=jobs.shift()}for(let i=0;i<(xr?2:3);i++)take()},xr?180:90)};const coverHD=document.createElement('div');coverHD.id='vn-hd';coverHD.setAttribute('aria-hidden','true');el('vista').after(coverHD);let hdSeq=0;function holdHD(key){hdSeq++;coverHD.style.setProperty('--primer-plano','url("'+rutaCara(key,'f')+'")');coverHD.classList.add('waiting');el('vista').setAttribute('aria-busy','true')}function showHD(){const id=hdSeq;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(id!==hdSeq||!viewer||viewer.getScene()!==current.key)return;coverHD.classList.remove('waiting');el('vista').setAttribute('aria-busy','false');tourReadyForAnalytics=true;measureTourVisit();warmNeighbor(viewer.getScene());if(screenTrip?.target===current.key)screenTrip.ready()}))}function failHD(){screenTrip?.cancel();hdSeq++;coverHD.classList.remove('waiting');el('vista').setAttribute('aria-busy','false');el('aviso-vr').textContent='No se pudo cargar la panorámica completa. Vuelve a abrir el ambiente.';el('aviso-vr').hidden=false};let current=null,viewer=null;
 function go(key,{restore}={}){
  const r=rows.get(key);if(!r)return;
  const list=groups.get(r.group), index=list.indexOf(r);
