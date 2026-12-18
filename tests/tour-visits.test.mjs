@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { runInNewContext } from 'node:vm';
 import test from 'node:test';
-import { parseTourVisit } from '../src/lib/tour-visit.ts';
+import { isSameOriginTourVisit, parseTourVisit } from '../src/lib/tour-visit.ts';
 
 const eventId = '0267b4bc-6d00-4f64-9023-e315634a7ee1';
 test('only published Venecia routes and random event IDs are accepted', () => {
@@ -48,4 +48,11 @@ test('migration supports repeat delivery and reports real openings only', () => 
     [['tour_key','201'],['visits',1]], [['tour_key','edificio'],['visits',1]],
   ]);
   db.close();
+});
+
+test('same-origin browser events survive OpenNext origin normalization', () => {
+  assert.equal(isSameOriginTourVisit('http://localhost:8791','same-origin','https://internal'),true);
+  assert.equal(isSameOriginTourVisit('https://venecia.cimaprince.com',null,'https://internal'),true);
+  assert.equal(isSameOriginTourVisit('https://external.test','cross-site','https://internal'),false);
+  assert.equal(isSameOriginTourVisit(null,'same-origin','https://internal'),false);
 });

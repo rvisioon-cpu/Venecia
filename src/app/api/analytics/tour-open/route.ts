@@ -1,11 +1,11 @@
 import { getDb } from "@/lib/db";
 import { tourVisits } from "@/lib/db/schema";
-import { parseTourVisit } from "@/lib/tour-visit";
+import { isSameOriginTourVisit, parseTourVisit } from "@/lib/tour-visit";
 
 export async function POST(request: Request) {
   const origin = request.headers.get("origin");
   const site = request.headers.get("sec-fetch-site");
-  if (origin !== new URL(request.url).origin || (site && site !== "same-origin")) {
+  if (!isSameOriginTourVisit(origin, site, new URL(request.url).origin)) {
     return new Response(null, { status: 403 });
   }
   if (!request.headers.get("content-type")?.startsWith("application/json")) {

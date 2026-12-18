@@ -8,3 +8,11 @@ export function parseTourVisit(value: unknown) {
     || typeof eventId !== "string" || !EVENT_ID.test(eventId)) return null;
   return { tourKey, eventId: eventId.toLowerCase() };
 }
+
+// Browsers attach forbidden fetch metadata to distinguish same-origin requests.
+// OpenNext may normalize the internal URL, so use that URL only as a fallback.
+export function isSameOriginTourVisit(origin: string | null, site: string | null, internalOrigin: string) {
+  if (!origin || origin === "null") return false;
+  if (site) return site === "same-origin";
+  return origin === internalOrigin || origin === "https://venecia.cimaprince.com";
+}
