@@ -50,7 +50,24 @@ try{
    }
    sheet.showModal()
  }
+// Count a successfully rendered tour once, not preloads or scene-to-scene movement.
+let tourReadyForAnalytics=false, tourVisitStarted=false, tour;
+function measureTourVisit(){
+  if (qa || !tourReadyForAnalytics || tourVisitStarted || document.hidden || document.prerendering || !crypto.randomUUID) return;
+  tourVisitStarted=true;
+  document.removeEventListener('visibilitychange',measureTourVisit);
+  document.removeEventListener('prerenderingchange',measureTourVisit);
+  const body=JSON.stringify({tourKey:tour,eventId:crypto.randomUUID()});
+  const send=()=>fetch('/api/analytics/tour-open',{
+    method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:true,credentials:'omit'
+  });
+  send().then(r=>{if (r.status===503) setTimeout(()=>send().catch(()=>{}),1000)}).catch(()=>{});
+}
+document.addEventListener('visibilitychange',measureTourVisit);
+document.addEventListener('prerenderingchange',measureTourVisit);
+
  e.events.addEventListener('ready',()=>{
+   tour=e.scene.tour; tourReadyForAnalytics=true;measureTourVisit();
    const s=e.scene
    document.title='Venecia · '+m.tours.get(s.tour).name+' · '+s.name
    history.replaceState(null,'',local(s,e.empty))

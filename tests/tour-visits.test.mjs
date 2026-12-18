@@ -15,20 +15,22 @@ test('only published Venecia routes and random event IDs are accepted', () => {
   }
 });
 test('records once after a successful visible render, not preloads or hotspots', () => {
-  const viewer = readFileSync(new URL('../recorridos/pantalla35.js', import.meta.url), 'utf8');
-  const code = viewer.slice(viewer.indexOf('// Count a successfully'), viewer.indexOf('const paths'));
-  assert.match(viewer,/viewer.on\('load',showHD\)/);
+  const viewer = readFileSync(new URL('../public/rv360-v41/app.js', import.meta.url), 'utf8');
+  const code = viewer.slice(viewer.indexOf('// Count a successfully'), viewer.indexOf("e.events.addEventListener('ready'", viewer.indexOf('// Count a successfully')));
+  const html = readFileSync(new URL('../recorridos/visor36.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('/rv360-v41/app.js'));
+  assert.ok(viewer.includes("e.events.addEventListener('ready'"));
   assert.match(viewer,/tourReadyForAnalytics=true;measureTourVisit\(\)/);
   const emitted = [];
   const context = {
     document: { hidden: true, addEventListener() {}, removeEventListener() {} },
-    tour:'201', crypto: { randomUUID: () => eventId },
+    qa:false, crypto: { randomUUID: () => eventId },
     fetch(url, args) {
       emitted.push([url, JSON.parse(args.body)]);
       return Promise.resolve({ status: 204 });
     },
   };
-  runInNewContext(code + 'measureTourVisit();tourReadyForAnalytics=true;measureTourVisit();', context);
+  runInNewContext(code + 'tour="201";measureTourVisit();tourReadyForAnalytics=true;measureTourVisit();', context);
   assert.equal(emitted.length, 0);
   context.document.hidden = false;
   runInNewContext('measureTourVisit();measureTourVisit();', context);
