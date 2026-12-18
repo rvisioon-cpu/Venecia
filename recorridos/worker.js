@@ -1,6 +1,9 @@
 // Only public, read-only resources of the Venecia viewer. Never forward cookies.
+// Native balcony faces and first-view tiles are packaged with Pages.
+const balconyAssets = ["05b287eea19eac300521b81c", "0e80572a5519defbdd2cf813", "0ea49b276d32cdd6160147fb", "70066c5b4e92df9ad944e05f", "9fdc60646b1bf04fa557af46", "b1a871d93c531479f099837e", "e072ae933ecfe72fcd4763cd", "f96569a54ca2fc24a1c4d0ee"];
+const localBalcony = pathname.startsWith('/showrooms/venecia/media/') && balconyAssets.includes(pathname.split('/')[4]);
 const engineMedia = pathname.startsWith('/showrooms/venecia/media/') || pathname.startsWith('/showrooms/venecia/audio/');
-if ((engineMedia || pathname.startsWith('/recorridos/')) && (request.method === 'GET' || request.method === 'HEAD')) {
+if (!localBalcony && (engineMedia || pathname.startsWith('/recorridos/')) && (request.method === 'GET' || request.method === 'HEAD')) {
   const isTour = /^\/recorridos\/(edificio|[2-8]0[12])\/?$/.test(pathname);
   const isScript = pathname === '/recorridos/visor/pantalla35.js';
   if (isTour || isScript) {

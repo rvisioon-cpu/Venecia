@@ -7,19 +7,20 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <title>Venecia · Recorrido 360°</title>
-    <link rel="modulepreload" href="/rv360-v41/vendor/three.js">
-    <link rel="modulepreload" href="/rv360-v41/core/engine.js">
-    <link rel="modulepreload" href="/rv360-v41/core/media.js">
-    <link rel="modulepreload" href="/rv360-v41/interfaz.js">
-    <link rel="modulepreload" href="/rv360-v41/adapters/xr.js">
-    <link rel="modulepreload" href="/rv360-v41/adapters/web.js">
-    <link rel="modulepreload" href="/rv360-v41/bridge.js">
-    <link rel="modulepreload" href="/rv360-v41/rendimiento.js">
-    <link rel="preload" as="fetch" crossorigin href="/rv360-v41/showrooms/venecia/project.json">
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="/rv360-v41/style.css" />
-  <link rel="stylesheet" href="/rv360-v41/venecia.css"><link rel="stylesheet" href="/rv360-v41/diseno.css"><link rel="stylesheet" href="/rv360-v41/guia.css"></head>
-  <body>
+    <link rel="stylesheet" href="/rv360-v44/style.css" />
+  <link rel="stylesheet" href="/rv360-v44/venecia.css">
+<link rel="stylesheet" href="/rv360-v44/diseno.css">
+<link rel="stylesheet" href="/rv360-v44/guia.css">
+<link rel="stylesheet" href="/rv360-v44/ajustes.css">
+<link rel="modulepreload" href="/rv360-v44/vendor/three.js">
+<link rel="modulepreload" href="/rv360-v44/core/engine.js">
+<link rel="modulepreload" href="/rv360-v44/core/media.js">
+<link rel="modulepreload" href="/rv360-v44/adapters/web.js">
+<link rel="modulepreload" href="/rv360-v44/adapters/xr.js">
+<link rel="modulepreload" href="/rv360-v44/interfaz.js">
+</head>
+  <body class="starting">
     <main
       id="stage"
       tabindex="0"
@@ -33,11 +34,18 @@
         <span id="symbol"></span><span id="project"></span><span>⌄</span>
       </button>
       <div id="tools">
+        <button
+          id="hide"
+          title="Vista limpia"
+          aria-label="Ocultar controles"
+        ></button>
         <button id="audio" aria-label="Activar sonido"></button>
         <button id="screen" aria-label="Pantalla completa"></button>
         <button id="vr" aria-label="Entrar en VR">VR</button>
       </div>
     </header>
+    <button id="reveal" hidden aria-label="Mostrar controles"></button>
+    <button id="collapse" hidden aria-label="Reducir plano"></button>
     <button id="mini" aria-label="Ampliar plano" hidden></button>
     <footer>
       <div id="place">
@@ -45,13 +53,16 @@
         <h1 id="title"></h1>
       </div>
       <nav>
+        <button id="return" hidden>Salir</button>
         <button id="floors" hidden>Pisos</button
         ><button id="map" hidden>Plano</button
         ><button id="compare" hidden>Ver entregable</button
         ><button id="paths">Explorar</button>
       </nav>
     </footer>
-    <div id="status" role="status">Preparando Venecia…</div>
+    <div id="boot" aria-hidden="true"><span>Venecia</span><progress></progress></div>
+    <button id="retry" hidden>Reintentar</button>
+    <div id="status" role="status">Cargando recorrido…</div>
     <dialog id="sheet">
       <div class="heading">
         <h2></h2>
@@ -59,8 +70,6 @@
       </div>
       <div id="content"></div>
     </dialog>
-    <script type="module" src="/rv360-v41/app.js?visits=1"></script>
+    <script type="module" src="/rv360-v44/app.js"></script>
   </body>
 </html>
-
-

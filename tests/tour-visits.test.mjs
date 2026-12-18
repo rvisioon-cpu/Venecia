@@ -15,10 +15,10 @@ test('only published Venecia routes and random event IDs are accepted', () => {
   }
 });
 test('records once after a successful visible render, not preloads or hotspots', () => {
-  const viewer = readFileSync(new URL('../public/rv360-v41/app.js', import.meta.url), 'utf8');
+  const viewer = readFileSync(new URL('../public/rv360-v44/app.js', import.meta.url), 'utf8');
   const code = viewer.slice(viewer.indexOf('// Count a successfully'), viewer.indexOf("e.events.addEventListener('ready'", viewer.indexOf('// Count a successfully')));
   const html = readFileSync(new URL('../recorridos/visor36.html', import.meta.url), 'utf8');
-  assert.ok(html.includes('/rv360-v41/app.js'));
+  assert.ok(html.includes('/rv360-v44/app.js'));
   assert.ok(viewer.includes("e.events.addEventListener('ready'"));
   assert.match(viewer,/tourReadyForAnalytics=true;measureTourVisit\(\)/);
   const emitted = [];

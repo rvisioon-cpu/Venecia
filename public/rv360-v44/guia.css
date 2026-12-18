@@ -1,0 +1,84 @@
+#map,#paths,#compare,nav:has(#floors[hidden]):has(#vistas[hidden]):has(#return[hidden]){display:none!important}
+nav:has(#vistas:not([hidden])){padding:5px;gap:5px;border-radius:32px;box-shadow:0 7px 26px #00161e40,inset 0 1px #fff2}
+nav #vistas{position:relative;isolation:isolate;display:grid;grid-template-columns:1fr 1fr;gap:0;border:0;box-shadow:none;background:none;padding:0}
+nav #vistas:before{content:'';position:absolute;inset:0 50% 0 0;border-radius:30px;background:linear-gradient(135deg,#defff4,#96e8d6);box-shadow:inset 0 1px white,0 2px 9px #0016183d;z-index:-1}
+nav #vistas.vacio:before{transform:translateX(100%)}
+nav #vistas button{display:flex;flex-direction:row;min-height:48px;padding:0 16px;gap:9px;font:600 14px var(--ui);color:#f3fffb;border-radius:28px;background:transparent}
+nav #vistas button[aria-pressed=true]{color:#0a4140;cursor:default}
+nav #vistas button[aria-pressed=false]:hover{background:#ffffff1a}
+nav #vistas svg{width:21px;height:21px}
+nav #vistas svg:last-child{width:16px;height:16px;padding:2px;border-radius:50%;stroke-width:3;color:white;background:#0a5351}
+nav #vistas [aria-pressed=false] svg:last-child{display:none}
+nav #return{border-radius:28px}
+#guia{position:fixed;right:3vw;bottom:110px;width:clamp(194px,16.5vw,258px);border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 8px 30px #001c2438,0 1px 3px #001c2433;border:1px solid #ffffffba}
+#guia #mini{display:block;position:relative;inset:auto;width:100%;height:auto;padding:0 6px 5px;margin:0;background:#fff;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;overflow:hidden;color:#114443}
+#guia #mini:focus-visible{outline-offset:-3px}
+#guia .dibujo{position:relative;display:block;overflow:hidden;border-radius:10px}
+#guia .plan{position:absolute;background-color:white;border-radius:0}
+#guia .nivel{display:flex;align-items:center;font:650 12px var(--ui);letter-spacing:.04em;height:36px;padding-left:8px}
+#guia .pin{width:7px;height:7px;background:#0e6061;box-shadow:0 1px 3px #0005}
+#guia .here{width:18px;height:18px;border:2px solid #fff;background:#0a5856;box-shadow:0 0 0 5px #08f5cd69,0 2px 6px #001e23b3;z-index:2}
+#guia .here:before{content:'';display:block;position:absolute;top:2px;left:2px;width:10px;height:10px;background:white;clip-path:polygon(50% 0,100% 100%,50% 78%,0 100%)}
+#guia svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#guia #plegar,#guia .ampliar{position:absolute;display:grid;place-items:center;top:0;right:0;width:37px;height:36px;min-width:0;min-height:0;padding:0;color:#0a5050;cursor:pointer}
+#guia .ampliar{right:37px}
+#guia #plegar:hover,#guia #mini:hover .ampliar{background:#e6f5f2;border-radius:50%}
+#guia.compacto{width:46px;height:46px;border-radius:50%}
+#guia.compacto #plegar{width:100%;height:100%}
+#guia.compacto #plegar svg{width:21px;height:21px}
+#guia.compacto #mini,.viaje #guia{display:none}
+@media(max-width:900px){
+ nav #vistas button{font-size:13px;gap:6px;padding:0 11px;min-height:44px}
+ nav #vistas svg{width:18px;height:18px}
+ #guia{width:169px;bottom:100px}
+}
+@media(max-width:720px) and (orientation:portrait){
+ #guia{top:80px;right:12px;bottom:auto;width:min(39vw,163px);border-radius:15px}
+ #guia .nivel{font-size:10px;letter-spacing:0;padding-left:3px;height:30px}
+ #guia .ampliar,#guia #plegar{width:30px;height:30px}
+ #guia .ampliar{right:30px}
+ #guia .pin{width:5px;height:5px}
+ #guia .here{width:14px;height:14px;box-shadow:0 0 0 3px #08f5cd80,0 1px 4px #001e23ad}
+ #guia .here:before{inset:0}
+ #place{max-width:calc(61vw - 36px)}
+ body:has(#guia.compacto) #place{max-width:calc(100vw - 90px)}
+ nav #vistas button{font-size:12px;padding:0 9px;gap:6px}
+ #return{min-width:46px}
+}
+@media(max-width:365px){
+ nav #vistas button{font-size:11px;padding:0 6px;gap:4px}
+ nav #vistas svg:last-child{width:13px;height:13px}
+ #guia .ampliar{display:none}
+}
+@media(max-height:490px){
+ #guia{right:12px;top:72px;bottom:auto;width:132px;max-height:calc(100dvh - 150px)}
+ #guia .nivel{height:30px;font-size:10px;padding-left:3px}
+ #guia .ampliar{display:none}
+ #guia #plegar{height:30px}
+ #guia .dibujo{max-width:min(100%,calc(100dvh - 188px));margin:auto}
+ nav #vistas button{min-height:39px}
+}
+@media(prefers-reduced-motion:no-preference){
+ nav #vistas:before{transition:transform .38s cubic-bezier(.22,.8,.25,1)}
+ nav #vistas button{transition:color .3s,background-color .25s}
+ #spots button:is(.walk,.ascensor,.escalera,.flight):after{content:'';pointer-events:none;position:absolute;inset:-1px;border-radius:50%;border:1.5px solid #cefff4;animation:respirar 2.8s ease-in-out infinite}
+ #spots button:is(.walk,.ascensor,.escalera,.flight) svg{animation:latido 2.8s ease-in-out infinite}
+ @keyframes respirar{0%,100%{transform:scale(1);opacity:.26}50%{transform:scale(1.23);opacity:.86}}
+ @keyframes latido{0%,100%{transform:scale(.94)}50%{transform:scale(1.1)}}
+}
+
+#guia #mini .pin{border-radius:50%}
+#guia #mini .pin.here{box-shadow:0 0 0 4px #14e8c574,0 2px 7px #001619ad}
+#guia #mini .here:before{clip-path:polygon(50% 0,94% 92%,50% 73%,6% 92%)}
+#vistas[aria-busy=true]{cursor:progress}
+#vistas[aria-busy=true] button{pointer-events:none}
+
+#content .lamina{display:block;position:relative;overflow:hidden;container-type:inline-size;background:white;border-radius:12px;margin:12px auto;width:min(100%,calc(54dvh * var(--proporcion)))}
+#content .lamina .plan{position:absolute;margin:0;border-radius:0}
+#content .lamina .plan button{width:clamp(21px,6.7cqw,29px);height:clamp(21px,6.7cqw,29px);border-radius:50%;font-size:clamp(11px,3.5cqw,13px);font-weight:700;border:1.5px solid white}
+#content .lamina .plan button[aria-pressed=true],#content .lamina .plan button.active{box-shadow:0 0 0 3px #086561,0 2px 8px #0005}
+@media(max-width:650px){
+ #content .lamina + .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #sheet #content .lamina + .grid button{font-size:12px;padding:6px 8px;line-height:1.25;min-height:44px}
+}
+@media(max-width:480px){#sheet:has(.lamina){width:96vw;padding:12px}#content .lamina .plan button{width:clamp(19px,6.5cqw,24px);height:clamp(19px,6.5cqw,24px)}}

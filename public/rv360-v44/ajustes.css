@@ -1,0 +1,47 @@
+body.clean #guia,body.in-cabin #guia,#collapse,#tools #vr svg{display:none!important}
+#boot{background:radial-gradient(ellipse at 50% 30%,#155457,#07272a 85%);letter-spacing:.17em;text-transform:uppercase}
+.previa #boot{background:linear-gradient(#0001,#00242488)}
+#reveal,#return{border-radius:28px}
+#reveal{z-index:3}
+#sheet.lift-panel .heading{height:0;padding:0}
+#sheet.lift-panel #content button{border:none;box-shadow:none}
+#sheet.lift-panel #close{padding:0;min-width:40px;background:none}
+#sheet.lift-panel[open]{width:min(372px,94vw,calc(94dvh * var(--proportion)))}
+#sheet.lift-panel #content button:focus-visible{outline:2px solid var(--accent)}
+#content .tabs{display:flex;gap:6px}
+#content .tabs button{background:#ffffff16;border-radius:20px}
+#content .tabs button[aria-current=true]{background:var(--accent)}
+#content .lamina .plan button[aria-current=true]{box-shadow:0 0 0 3px #086561}
+#spots .flight .dest{display:none}
+#spots .flight:is(:hover,:focus-visible) .dest{display:block;position:absolute;bottom:100%;font:600 13px system-ui;color:white;background:var(--panel);padding:7px;border-radius:8px;white-space:nowrap}
+#spots button:is(.walk,.escalera,.flight) span{pointer-events:none;left:50%;transform:translateX(-50%)}
+#spots button.plate:disabled{cursor:wait}
+body.changing:not(.in-cabin)::after{content:'';position:fixed;bottom:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,#0d5154,#8af0d6,#0d5154);pointer-events:none}
+@media(max-width:430px){#brand #project{display:none}#brand #symbol{width:78px}#brand{gap:6px;padding:5px 9px}#tools{gap:0}}
+@media(max-width:720px) and (orientation:portrait){#place{max-width:calc(61vw - 30px)}#section{overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+#spots button:not(.plate,.lift,.exit){border-radius:50%}
+nav #vistas button[aria-pressed=true]{color:#0a4140}
+nav #vistas button[aria-pressed=false]{color:#f3fffb}
+#guia #mini .pin{border-radius:50%}
+#guia #mini .dibujo{padding:0}
+#spots button:not(.plate,.lift,.exit) svg{width:24px;height:24px}
+#sheet.map-panel[open]{max-height:94dvh}
+#sheet.map-panel #content{padding-top:6px}
+#sheet.map-panel #content .grid button{margin:0}
+@media(min-width:900px){
+ #sheet.map-panel #content .lamina{width:min(100%,calc((max(250px,94dvh - 324px)) * var(--proporcion)))}
+ #sheet.map-panel #content:has(.tabs button) .lamina{width:min(100%,calc((max(220px,94dvh - 370px)) * var(--proporcion)))}
+}
+@media(max-height:560px) and (orientation:landscape){
+ #sheet.map-panel #content{display:grid;grid-template-columns:45% 1fr;gap:10px}
+ #sheet.map-panel #content .tabs{grid-column:1/-1}
+ #sheet.map-panel #content .lamina{width:min(100%,calc(53dvh * var(--proporcion)))}
+ #sheet.map-panel #content .grid{display:flex;flex-direction:column;overflow:auto;max-height:54dvh}
+}
+#content .tabs:empty{display:none}
+#tools button:active,nav button:active{scale:.97}
+@media(min-width:431px) and (max-width:540px){#brand #project{display:none}}
+
+
