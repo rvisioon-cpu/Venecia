@@ -1,16 +1,35 @@
 import { auth } from "@/auth";
+import { count, gte } from "drizzle-orm";
+import { getDb } from "@/lib/db";
+import { tourVisits } from "@/lib/db/schema";
 import { Users, Building, Eye, FileText, LayoutDashboard } from "lucide-react";
 
 export const metadata = {
-  title: "Dashboard - Santa Fe 170",
+  title: "Dashboard - Venecia",
 };
 
 export default async function DashboardPage() {
   const session = await auth();
 
-  // Placeholder data for the metrics
+  const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+  let byTour: { tourKey: string; visits: number }[] | null = null;
+  try {
+    const db = await getDb();
+    byTour = await db.select({ tourKey: tourVisits.tourKey, visits: count() })
+      .from(tourVisits)
+      .where(gte(tourVisits.openedAt, cutoff))
+      .groupBy(tourVisits.tourKey);
+  } catch {
+    // A missing/unavailable database is not a real zero.
+  }
+  const tourCount = byTour?.reduce((sum, row) => sum + row.visits, 0);
+  const popularUnits = byTour?.filter(row => row.tourKey !== "edificio")
+    .sort((a, b) => b.visits - a.visits || a.tourKey.localeCompare(b.tourKey)).slice(0, 5);
+  const peak = popularUnits?.[0]?.visits || 1;
+
+  // Existing sample cards are independent of measured tour visits.
   const stats = [
-    { title: "Visitas Totales", value: "1,200", change: "+14%", icon: Eye, color: "text-brand-orange" },
+    { title: "Visitas a recorridos", value: tourCount?.toLocaleString("es-PE") ?? "No disponible", change: "Últimos 30 días", icon: Eye, color: "text-brand-orange" },
     { title: "Prospectos (Formularios)", value: "45", change: "+5%", icon: FileText, color: "text-brand-light-orange" },
     { title: "Unidades Reservadas", value: "12", change: "+2%", icon: Building, color: "text-brand-dark-orange" },
     { title: "Vendedores Activos", value: "3", change: "0%", icon: Users, color: "text-brand-yellow" },
@@ -34,7 +53,7 @@ export default async function DashboardPage() {
               <div>
                 <h3 className="text-gray-500 text-sm font-medium">{stat.title}</h3>
                 <div className="text-2xl font-bold mt-1">{stat.value}</div>
-                <div className="text-xs text-success mt-1">{stat.change} este mes</div>
+                <div className="text-xs text-success mt-1">{idx === 0 ? stat.change : stat.change + " este mes"}</div>
               </div>
               <div className={`p-3 rounded-full bg-base-200 ${stat.color}`}>
                 <stat.icon className="w-6 h-6" />
@@ -48,21 +67,22 @@ export default async function DashboardPage() {
         {/* Unidades Populares */}
         <div className="card bg-base-100 shadow-sm border border-base-200">
           <div className="card-body">
-            <h2 className="card-title text-lg border-b pb-2 font-primary text-brand-orange">Unidades Más Visitadas</h2>
+            <h2 className="card-title text-lg border-b pb-2 font-primary text-brand-orange">Recorridos de unidades más visitados</h2>
             <div className="space-y-4 mt-2">
-              {[
-                { unit: "Apt 402 - Tipo 1", views: 342, progress: 85 },
-                { unit: "Apt 1205 - Tipo 3", views: 289, progress: 70 },
-                { unit: "Apt 301 - Tipo 2", views: 156, progress: 40 },
-              ].map((item, i) => (
-                <div key={i} className="flex flex-col gap-1">
+              {popularUnits?.map(item => (
+                <div key={item.tourKey} className="flex flex-col gap-1">
                   <div className="flex justify-between text-sm">
-                    <span className="font-medium">{item.unit}</span>
-                    <span className="text-gray-500">{item.views} visitas</span>
+                    <span className="font-medium">Unidad {item.tourKey}</span>
+                    <span className="text-gray-500">{item.visits} visitas</span>
                   </div>
-                  <progress className="progress progress-warning w-full" value={item.progress} max="100"></progress>
+                  <progress className="progress progress-warning w-full" value={item.visits} max={peak} />
                 </div>
               ))}
+              {!popularUnits?.length && (
+                <p className="text-sm text-gray-500">
+                  {byTour ? "Todavía no hay visitas registradas a unidades." : "Métricas no disponibles."}
+                </p>
+              )}
             </div>
           </div>
         </div>

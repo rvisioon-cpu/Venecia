@@ -216,3 +216,10 @@ export const calendarTransfers = sqliteTable('calendar_transfers', {
 });
 
 
+
+// Anonymous viewer openings; never store identity, referrer, or panorama data.
+export const tourVisits = sqliteTable('tour_visits', {
+  id: text('id').primaryKey(),
+  tourKey: text('tour_key').notNull(),
+  openedAt: integer('opened_at').notNull(),
+});
